@@ -1,12 +1,13 @@
 const AUDIO_ODDS = 1_000_000;
 const AUDIO_SRC = '/assets/rare.mp3';
 
-const IMAGE_ODDS_PER_MIN = 10_000;
-const IMAGE_INTERVAL_MS = 60_000;
+const IMAGE_MIN_DELAY_MS = 20_000;
+const IMAGE_MAX_DELAY_MS = 55_000;
 const RARE_IMAGES = Array.from(
   { length: 11 },
   (_, i) => `/assets/rare-img/${String(i + 1).padStart(2, '0')}.jpg`
 );
+let lastImageIdx = -1;
 
 function randomInt(maxExclusive: number): number {
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -44,8 +45,17 @@ function initRareAudio(): void {
   });
 }
 
+function pickNextImage(): string {
+  let idx = randomInt(RARE_IMAGES.length);
+  if (RARE_IMAGES.length > 1 && idx === lastImageIdx) {
+    idx = (idx + 1 + randomInt(RARE_IMAGES.length - 1)) % RARE_IMAGES.length;
+  }
+  lastImageIdx = idx;
+  return RARE_IMAGES[idx];
+}
+
 function spawnRareImage(): void {
-  const src = RARE_IMAGES[randomInt(RARE_IMAGES.length)];
+  const src = pickNextImage();
   const img = document.createElement('img');
   img.src = src;
   img.alt = '';
@@ -75,12 +85,16 @@ function spawnRareImage(): void {
 }
 
 function initRareImages(): void {
-  window.setInterval(() => {
-    if (document.hidden) return;
-    if (rollOneIn(IMAGE_ODDS_PER_MIN)) {
-      spawnRareImage();
-    }
-  }, IMAGE_INTERVAL_MS);
+  const scheduleNext = () => {
+    const delay = IMAGE_MIN_DELAY_MS + randomInt(IMAGE_MAX_DELAY_MS - IMAGE_MIN_DELAY_MS + 1);
+    window.setTimeout(() => {
+      if (!document.hidden) {
+        spawnRareImage();
+      }
+      scheduleNext();
+    }, delay);
+  };
+  scheduleNext();
 }
 
 export function initEasterEggs(): void {
