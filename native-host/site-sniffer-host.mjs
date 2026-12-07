@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const PID_FILE = path.join(ROOT_DIR, 'downloads', 'server.pid');
@@ -52,6 +52,38 @@ function removePidFile() {
   }
 }
 
+function spawnWindowsDetachedOutsideJob(nodePath, serverScript, cwd) {
+  try {
+    const psScript = [
+      '$si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{ ShowWindow = [uint16]0 } -ClientOnly',
+      '$cmd = "`"$($env:SS_NODE)`" `"$($env:SS_SCRIPT)`""',
+      '$res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; CurrentDirectory = $env:SS_CWD; ProcessStartupInformation = $si }',
+      'if ($res.ReturnValue -eq 0) { Write-Output $res.ProcessId } else { exit 1 }',
+    ].join('; ');
+
+    const out = execFileSync(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript],
+      {
+        cwd,
+        windowsHide: true,
+        timeout: 6000,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          SS_NODE: nodePath,
+          SS_SCRIPT: serverScript,
+          SS_CWD: cwd,
+        },
+      }
+    );
+    const pid = Number(String(out || '').trim());
+    return Number.isInteger(pid) && pid > 1 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
 async function startServerSilent() {
   if (await isServerAlive(600)) {
     return { ok: true, running: true, alreadyRunning: true, url: SERVER_URL };
@@ -64,23 +96,34 @@ async function startServerSilent() {
 
   fs.mkdirSync(path.join(ROOT_DIR, 'downloads'), { recursive: true });
 
-  const child = spawn(process.execPath, [serverScript], {
-    cwd: ROOT_DIR,
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-    env: {
-      ...process.env,
-      PORT: String(SERVER_PORT),
-      HOST: '127.0.0.1',
-      SITE_SNIFFER_HEADLESS: '1',
-    },
-  });
-  child.unref();
+  // On Windows, Chromium wraps Native Messaging hosts in a Job Object that kills direct child
+  // processes when the host exits. Win32_Process.Create spawns node.exe completely outside that
+  // job with ShowWindow=0 (zero console window).
+  let spawnedPid = null;
+  if (process.platform === 'win32') {
+    spawnedPid = spawnWindowsDetachedOutsideJob(process.execPath, serverScript, ROOT_DIR);
+  }
 
-  if (child.pid) {
+  if (!spawnedPid) {
+    const child = spawn(process.execPath, [serverScript], {
+      cwd: ROOT_DIR,
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+      env: {
+        ...process.env,
+        PORT: String(SERVER_PORT),
+        HOST: '127.0.0.1',
+        SITE_SNIFFER_HEADLESS: '1',
+      },
+    });
+    child.unref();
+    spawnedPid = child.pid || null;
+  }
+
+  if (spawnedPid) {
     try {
-      fs.writeFileSync(PID_FILE, String(child.pid), 'utf8');
+      fs.writeFileSync(PID_FILE, String(spawnedPid), 'utf8');
     } catch {
       // ignore
     }
@@ -89,7 +132,7 @@ async function startServerSilent() {
   const deadline = Date.now() + 9000;
   while (Date.now() < deadline) {
     if (await isServerAlive(500)) {
-      return { ok: true, running: true, pid: child.pid, url: SERVER_URL };
+      return { ok: true, running: true, pid: spawnedPid, url: SERVER_URL };
     }
     await sleep(150);
   }
