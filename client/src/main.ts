@@ -3,6 +3,7 @@ import './styles/layout.css';
 import './styles/components.css';
 
 import { analyzeUrlApi, fetchHandoff, isValidHttpUrl, shutdownServer, startDownload } from './api';
+import { initArtGallery } from './components/art-gallery';
 import { initBatchDialog } from './components/batch-dialog';
 import { createDefaultConfig } from './components/config-defaults';
 import { mountConfigPanel } from './components/config-panel';
@@ -20,6 +21,7 @@ function initApp(): void {
   initThemeControls();
   initAccessibleValidation();
   initEasterEggs();
+  initArtGallery(document.getElementById('art-gallery'));
 
   const settings = initSettingsDialog();
   const queue = initQueuePanel(() => settings.getPreferences());

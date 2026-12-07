@@ -95,20 +95,6 @@
     box-shadow: var(--shadow-panel);
   }
 
-  .paste-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .page-title {
-    font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.45rem);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    color: var(--text-primary);
-  }
-
   .page-subtitle {
     color: var(--text-muted);
     font-size: 0.84rem;
@@ -175,65 +161,68 @@
     flex-wrap: wrap;
   }
 
-  /* Empty State */
+  /* Empty State — Responsive Randomized Art Gallery */
   .empty-state {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
   }
 
-  .empty-grid {
+  .art-gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
   }
 
-  .empty-card {
+  .art-frame {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-panel);
-    padding: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    padding: 6px;
+    cursor: var(--ave-cursor-pointer);
+    transition: border-color 0.16s ease, transform 0.16s ease;
   }
 
-  .empty-kicker {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .art-frame:hover {
+    border-color: var(--border-strong);
   }
 
-  .empty-card h2 {
-    font-size: 0.95rem;
-    font-weight: 600;
+  .art-stage {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-sunken);
   }
 
-  .empty-card p {
-    font-size: 0.82rem;
-    color: var(--text-muted);
+  .art-slide {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: 0;
   }
 
-  .supported-strip {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    background-color: var(--bg-chrome);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-panel);
+  .art-slide--base {
+    z-index: 1;
+    opacity: 1;
   }
 
-  .supported-label {
-    font-size: 0.8125rem;
-    color: var(--text-muted);
-    margin-inline-end: var(--space-1);
+  .art-slide--top {
+    z-index: 2;
+    opacity: 0;
+  }
+
+  .art-slide--top.art-slide--visible {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .art-slide--fade {
+      transition: opacity 0.45s ease;
+    }
   }
 
   /* Studio 2-Column Workspace */

@@ -67,10 +67,7 @@
 
     <main id="main-content" class="app-shell" tabindex="-1">
       <section class="paste-section" aria-labelledby="app-title">
-        <div class="paste-header">
-          <h1 id="app-title" class="page-title">Herhangi bir bağlantıyı yapıştırın — IDM hızında indirin</h1>
-          <p class="page-subtitle">Direkt dosyaları 16 parçaya kadar paralel hızlandırır; YouTube, X, Instagram, TikTok, Twitch ve HLS/DASH akışlarında tam kalite ve kesme kontrolü sunar.</p>
-        </div>
+        <h1 id="app-title" class="visually-hidden">Site Sniffer</h1>
 
         <form id="url-form" class="url-bar-form" novalidate>
           <label for="yt-url-input" class="visually-hidden">İndirilecek dosya veya video bağlantısı</label>
@@ -116,33 +113,8 @@
 
       <div id="workspace-banner" class="alert-banner" role="alert" hidden></div>
 
-      <section id="empty-state" class="empty-state" aria-label="Başlangıç rehberi">
-        <div class="empty-grid">
-          <div class="empty-card">
-            <span class="empty-kicker">01 · Çok Parçalı HTTP Motoru</span>
-            <h2>IDM Hızında Dosya İndirme</h2>
-            <p>Büyük dosyaları 16 paralel bağlantıya kadar bölerek indirir. Duraklat/Devam Et, hız sınırı, canlı parça haritası, link yenileme ve otomatik kategori klasörleme destekler.</p>
-          </div>
-          <div class="empty-card">
-            <span class="empty-kicker">02 · 1.800+ Medya Sitesi</span>
-            <h2>Tam Kalite &amp; Klip Stüdyosu</h2>
-            <p>YouTube, X, Instagram, TikTok, Twitch, Reddit, Vimeo, SoundCloud ve şifresiz HLS/DASH akışlarında 4K/HDR/60fps, codec, MP3/FLAC, kesme, altyazı ve SponsorBlock kontrolü.</p>
-          </div>
-          <div class="empty-card">
-            <span class="empty-kicker">03 · Brave Tarayıcı Eklentisi</span>
-            <h2>Otomatik Yakalama &amp; Sniffer</h2>
-            <p>Brave eklentisi büyük dosya indirmelerini otomatik yakalar, sayfadaki .m3u8/.mpd/.mp4 akışlarını tespit eder ve oturum çerezlerini güvenli şekilde yerel motora aktarır.</p>
-          </div>
-        </div>
-        <div class="supported-strip">
-          <span class="supported-label">Desteklenen türler:</span>
-          <span class="tag">Direkt HTTP/HTTPS (16x Parça)</span>
-          <span class="tag">YouTube &amp; Shorts</span>
-          <span class="tag">X / Instagram / TikTok / Twitch</span>
-          <span class="tag">HLS (.m3u8) &amp; DASH (.mpd)</span>
-          <span class="tag">Oynatma Listeleri</span>
-          <span class="tag">Toplu İndirme Kuyruğu</span>
-        </div>
+      <section id="empty-state" class="empty-state" aria-label="Galeri">
+        <div id="art-gallery" class="art-gallery"></div>
       </section>
 
       <section id="loading-skeleton" class="studio-workspace" aria-label="Bağlantı analiz ediliyor" aria-busy="true" hidden>
