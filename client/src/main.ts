@@ -11,7 +11,7 @@ import { renderPlaylistPanel } from './components/playlist-panel';
 import { initQueuePanel } from './components/queue-panel';
 import { initSettingsDialog } from './components/settings-dialog';
 import { renderVideoPreview, updatePreviewSummary } from './components/video-preview';
-import { initRareAudioEasterEgg } from './easter-egg';
+import { initEasterEggs } from './easter-egg';
 import { initThemeControls } from './theme';
 import type { DownloadConfigState, FileAnalysis, VideoAnalysis } from './types';
 import { announceAssertive, announcePolite, initAccessibleValidation } from './validation-a11y';
@@ -19,7 +19,7 @@ import { announceAssertive, announcePolite, initAccessibleValidation } from './v
 function initApp(): void {
   initThemeControls();
   initAccessibleValidation();
-  initRareAudioEasterEgg();
+  initEasterEggs();
 
   const settings = initSettingsDialog();
   const queue = initQueuePanel(() => settings.getPreferences());
