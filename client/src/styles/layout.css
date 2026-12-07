@@ -25,14 +25,19 @@
   }
 
   .brand-mark {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    inline-size: 2rem;
+    block-size: 2rem;
     border-radius: var(--radius-sm);
-    background-color: var(--accent);
-    color: var(--accent-on);
-    display: grid;
-    place-items: center;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-elevated);
+    overflow: hidden;
     flex-shrink: 0;
+  }
+
+  .brand-mark img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
   }
 
   .brand-text {

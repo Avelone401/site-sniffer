@@ -19,8 +19,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup-binaries.mjs",
-    "icons": "node scripts/generate-extension-icons.mjs",
-    "bootstrap": "node scripts/setup-binaries.mjs && node scripts/generate-extension-icons.mjs && vite build",
+    "bootstrap": "node scripts/setup-binaries.mjs && vite build",
     "dev:server": "node --watch server/index.mjs",
     "dev:client": "vite",
     "build": "vite build",
