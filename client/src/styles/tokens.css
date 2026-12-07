@@ -198,7 +198,13 @@
 }
 
 @layer base {
+  html {
+    background-color: var(--bg-canvas);
+  }
+
   body {
+    position: relative;
+    isolation: isolate;
     min-block-size: 100dvh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -208,6 +214,19 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
     cursor: var(--ave-cursor-default);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: url('/assets/canvas-bg.jpg');
+    background-position: center 35%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: 0.16;
+    pointer-events: none;
   }
 
   input[type='text'],
