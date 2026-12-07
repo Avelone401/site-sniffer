@@ -11,6 +11,7 @@ const releaseDir = path.join(ROOT, 'release');
 fs.mkdirSync(releaseDir, { recursive: true });
 
 const INCLUDE_FILES = [
+  'KURULUM-YONERGESI.txt',
   'package.json',
   'package-lock.json',
   'tsconfig.json',
@@ -87,6 +88,20 @@ try {
   // 2. Standalone Brave / Chromium Extension ZIP
   const extStage = path.join(stageRoot, 'ext-only');
   copyRecursive(path.join(ROOT, 'extension'), extStage);
+  fs.writeFileSync(
+    path.join(extStage, 'KURULUM.txt'),
+    [
+      'Studio IDM Brave / Chrome / Edge Eklentisi Kurulumu',
+      '===================================================',
+      '1) Bu ZIP dosyasini bir klasore cikarin.',
+      '2) Tarayici adres cubuguna brave://extensions (veya chrome://extensions) yazin.',
+      '3) Sag ustten "Gelistirici modu" (Developer mode) anahtarini acin.',
+      '4) "Paketsiz oge yukle" (Load unpacked) dugmesine tiklayip cikardiginiz bu klasoru secin.',
+      '5) Studio IDM sunucusunu (Start-Studio-IDM.bat) baslattiginizda eklenti otomatik baglanir.',
+      '',
+    ].join('\r\n'),
+    'utf8'
+  );
   const extZip = path.join(releaseDir, `Studio-IDM-Brave-Extension-v${version}.zip`);
   zipDirectory(extStage, extZip);
 
