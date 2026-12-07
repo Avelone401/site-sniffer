@@ -112,16 +112,27 @@ async function ensureServerRunning(cfg) {
   return await startServerViaBridge(cfg);
 }
 
-async function openOrFocusDashboard(serverUrl) {
-  const tabs = await chrome.tabs.query({ url: `${serverUrl}/*` });
-  if (tabs.length > 0 && tabs[0].id !== undefined) {
-    await chrome.tabs.update(tabs[0].id, { active: true });
-    if (tabs[0].windowId !== undefined) {
-      await chrome.windows.update(tabs[0].windowId, { focused: true });
+async function openOrFocusDashboard(serverUrl, { reloadIfReused = false } = {}) {
+  const normalized = serverUrl.replace(/\/+$/, '');
+  // Note: Chrome match patterns in chrome.tabs.query({ url }) forbid port numbers (:3456),
+  // so query open tabs and filter by URL prefix directly.
+  const allTabs = await chrome.tabs.query({});
+  const existing = allTabs.find(
+    (t) =>
+      typeof t.url === 'string' &&
+      (t.url === normalized || t.url.startsWith(`${normalized}/`) || t.url.startsWith(`${normalized}?`))
+  );
+  if (existing && existing.id !== undefined) {
+    await chrome.tabs.update(existing.id, { active: true });
+    if (existing.windowId !== undefined) {
+      await chrome.windows.update(existing.windowId, { focused: true });
+    }
+    if (reloadIfReused) {
+      await chrome.tabs.reload(existing.id);
     }
     return;
   }
-  await chrome.tabs.create({ url: serverUrl });
+  await chrome.tabs.create({ url: `${normalized}/` });
 }
 
 async function collectHeadersForUrl(targetUrl, refererUrl = '') {
@@ -511,12 +522,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         sendResponse(res);
       } else if (msg.type === 'OPEN_DASHBOARD') {
         const cfg = await getConfig();
-        const ready = await ensureServerRunning(cfg);
+        const wasRunning = await isServerAlive(cfg.serverUrl);
+        const ready = wasRunning ? { ok: true } : await startServerViaBridge(cfg);
         if (!ready.ok) {
           sendResponse(ready);
           return;
         }
-        await openOrFocusDashboard(cfg.serverUrl);
+        await openOrFocusDashboard(cfg.serverUrl, { reloadIfReused: !wasRunning });
         sendResponse({ ok: true });
       } else if (msg.type === 'SAVE_CONFIG') {
         const prev = await getConfig();

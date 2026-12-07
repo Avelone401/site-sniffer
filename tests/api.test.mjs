@@ -110,6 +110,13 @@ describe('Express Site Sniffer API & Extension artifacts', () => {
     assert.match(derivedId, /^[a-p]{32}$/);
     assert.ok(fs.existsSync(path.join(extDir, manifest.side_panel.default_path)));
 
+    const bgSrc = fs.readFileSync(path.join(extDir, 'background.js'), 'utf8');
+    assert.equal(
+      /chrome\.tabs\.query\s*\(\s*\{\s*url\s*:[^}]*serverUrl/.test(bgSrc),
+      false,
+      'chrome.tabs.query({ url }) must not use port-bearing serverUrl match patterns'
+    );
+
     for (const [sizeStr, relPath] of Object.entries(manifest.icons)) {
       const fullPath = path.join(extDir, relPath);
       assert.ok(fs.existsSync(fullPath), `Missing icon: ${relPath}`);

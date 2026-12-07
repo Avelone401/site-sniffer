@@ -99,7 +99,12 @@ async function initSidePanel() {
   });
 
   tabBtn.addEventListener('click', async () => {
-    await sendMsg({ type: 'OPEN_DASHBOARD' });
+    tabBtn.disabled = true;
+    const res = await sendMsg({ type: 'OPEN_DASHBOARD' });
+    tabBtn.disabled = false;
+    if (!res.ok) {
+      showStopped(res.error || 'Tam sekme açılamadı.');
+    }
   });
 
   // Auto-start silently when side panel opens
