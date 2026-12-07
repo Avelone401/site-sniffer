@@ -3,6 +3,9 @@ dist/
 bin/
 downloads/
 release/
+native-host/com.sitesniffer.host.json
+native-host/site-sniffer-host.cmd
+native-host/site-sniffer-host.sh
 *.log
 .DS_Store
 Thumbs.db

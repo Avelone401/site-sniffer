@@ -142,6 +142,13 @@ export function triggerYtDlpUpdate(): Promise<{ output: string; status: HealthRe
   return requestJson('/api/update-ytdlp', { method: 'POST' });
 }
 
+export function shutdownServer(): Promise<{ ok: boolean; stopping: boolean }> {
+  return requestJson('/api/shutdown', {
+    method: 'POST',
+    headers: { 'X-Site-Sniffer-Control': '1' },
+  });
+}
+
 export function fetchHandoff(token: string): Promise<{
   url: string;
   title: string;

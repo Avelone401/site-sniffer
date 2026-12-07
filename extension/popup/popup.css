@@ -194,7 +194,47 @@ h2 {
   border-color: var(--border-strong);
 }
 
+.btn-danger {
+  background: var(--inset);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .btn.full { inline-size: 100%; }
+
+.power-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.power-info {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.power-info small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
 
 .link-btn {
   background: none;

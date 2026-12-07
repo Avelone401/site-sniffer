@@ -1,3 +1,5 @@
+const NATIVE_HOST = 'com.sitesniffer.host';
+
 const DEFAULT_CONFIG = {
   serverUrl: 'http://127.0.0.1:3456',
   autoIntercept: true,
@@ -47,6 +49,79 @@ async function isServerAlive(serverUrl) {
   } catch {
     return false;
   }
+}
+
+function sendNativeRequest(payload) {
+  return new Promise((resolve) => {
+    try {
+      chrome.runtime.sendNativeMessage(NATIVE_HOST, payload, (response) => {
+        if (chrome.runtime.lastError) {
+          resolve({
+            ok: false,
+            bridgeMissing: true,
+            error: chrome.runtime.lastError.message || 'Tarayıcı köprüsü kurulu değil.',
+          });
+          return;
+        }
+        resolve(response || { ok: false, error: 'Köprüden yanıt alınamadı.' });
+      });
+    } catch (err) {
+      resolve({ ok: false, bridgeMissing: true, error: err?.message || 'Köprü çağrısı başarısız.' });
+    }
+  });
+}
+
+async function startServerViaBridge(cfg) {
+  if (await isServerAlive(cfg.serverUrl)) {
+    return { ok: true, running: true, alreadyRunning: true };
+  }
+  return await sendNativeRequest({ action: 'start' });
+}
+
+async function stopServerNow(cfg) {
+  if (await isServerAlive(cfg.serverUrl)) {
+    try {
+      await fetch(`${cfg.serverUrl}/api/shutdown`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Site-Sniffer-Control': '1',
+        },
+        signal: AbortSignal.timeout(1500),
+      });
+    } catch {
+      // connection closes as server exits
+    }
+    for (let i = 0; i < 15; i++) {
+      await new Promise((r) => setTimeout(r, 120));
+      if (!(await isServerAlive(cfg.serverUrl))) {
+        return { ok: true, running: false };
+      }
+    }
+  }
+  const bridgeRes = await sendNativeRequest({ action: 'stop' });
+  if (bridgeRes.ok) return { ok: true, running: false };
+  const stillUp = await isServerAlive(cfg.serverUrl);
+  return { ok: !stillUp, running: stillUp, error: stillUp ? 'Sunucu durdurulamadı.' : undefined };
+}
+
+async function ensureServerRunning(cfg) {
+  if (await isServerAlive(cfg.serverUrl)) {
+    return { ok: true, running: true };
+  }
+  return await startServerViaBridge(cfg);
+}
+
+async function openOrFocusDashboard(serverUrl) {
+  const tabs = await chrome.tabs.query({ url: `${serverUrl}/*` });
+  if (tabs.length > 0 && tabs[0].id !== undefined) {
+    await chrome.tabs.update(tabs[0].id, { active: true });
+    if (tabs[0].windowId !== undefined) {
+      await chrome.windows.update(tabs[0].windowId, { focused: true });
+    }
+    return;
+  }
+  await chrome.tabs.create({ url: serverUrl });
 }
 
 async function collectHeadersForUrl(targetUrl, refererUrl = '') {
@@ -144,10 +219,13 @@ async function clearTabMedia(tabId) {
 
 async function openInStudio(url, { title = '', referer = '', forceEngine = 'auto' } = {}) {
   const cfg = await getConfig();
-  const alive = await isServerAlive(cfg.serverUrl);
-  if (!alive) {
-    await notifyUser('Site Sniffer Kapalı', 'Lütfen önce yerel Site Sniffer sunucusunu (npm start) başlatın.');
-    return { ok: false, error: 'Site Sniffer sunucusu çalışmıyor.' };
+  const ready = await ensureServerRunning(cfg);
+  if (!ready.ok) {
+    await notifyUser(
+      'Site Sniffer Başlatılamadı',
+      'Klasördeki Start-Site-Sniffer.bat dosyasını bir kez çalıştırıp tarayıcı köprüsünü kurun.'
+    );
+    return { ok: false, error: ready.error || 'Site Sniffer sunucusu çalışmıyor.' };
   }
 
   const headers = await collectHeadersForUrl(url, referer);
@@ -168,10 +246,10 @@ async function openInStudio(url, { title = '', referer = '', forceEngine = 'auto
 
 async function sendDirectDownload(url, { filename = '', referer = '', engine = 'http', mode = 'video', resolution = '1080' } = {}) {
   const cfg = await getConfig();
-  const alive = await isServerAlive(cfg.serverUrl);
-  if (!alive) {
-    await notifyUser('Site Sniffer Kapalı', 'Yerel Site Sniffer sunucusuna bağlanılamadı.');
-    return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+  const ready = await ensureServerRunning(cfg);
+  if (!ready.ok) {
+    await notifyUser('Site Sniffer Kapalı', 'Site Sniffer motoru başlatılamadı.');
+    return { ok: false, error: ready.error || 'Sunucuya bağlanılamadı.' };
   }
 
   const headers = await collectHeadersForUrl(url, referer);
@@ -221,9 +299,21 @@ chrome.runtime.onInstalled.addListener(async () => {
     title: 'Bu Sayfayı Site Sniffer Stüdyosunda Aç',
     contexts: ['page', 'link', 'video', 'audio'],
   });
+  chrome.contextMenus.create({
+    id: 'site-sniffer-open-sidepanel',
+    title: 'Site Sniffer Yan Panelini Aç',
+    contexts: ['page', 'action'],
+  });
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === 'site-sniffer-open-sidepanel') {
+    if (tab?.windowId !== undefined && chrome.sidePanel?.open) {
+      await chrome.sidePanel.open({ windowId: tab.windowId });
+    }
+    return;
+  }
+
   const targetUrl = info.linkUrl || info.srcUrl || info.pageUrl || tab?.url;
   if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
     await notifyUser('Geçersiz Bağlantı', 'Yalnızca HTTP/HTTPS bağlantıları indirilebilir.');
@@ -400,14 +490,34 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           alive = false;
         }
 
+        const bridgePing = await sendNativeRequest({ action: 'ping' });
+
         sendResponse({
           ok: true,
           config: cfg,
           alive,
+          bridgeAvailable: Boolean(bridgePing.ok),
           tab: tab ? { id: tab.id, url: tab.url || '', title: tab.title || '' } : null,
           sniffed,
           activeJobs,
         });
+      } else if (msg.type === 'START_SERVER') {
+        const cfg = await getConfig();
+        const res = await startServerViaBridge(cfg);
+        sendResponse(res);
+      } else if (msg.type === 'STOP_SERVER') {
+        const cfg = await getConfig();
+        const res = await stopServerNow(cfg);
+        sendResponse(res);
+      } else if (msg.type === 'OPEN_DASHBOARD') {
+        const cfg = await getConfig();
+        const ready = await ensureServerRunning(cfg);
+        if (!ready.ok) {
+          sendResponse(ready);
+          return;
+        }
+        await openOrFocusDashboard(cfg.serverUrl);
+        sendResponse({ ok: true });
       } else if (msg.type === 'SAVE_CONFIG') {
         const prev = await getConfig();
         const next = { ...prev, ...(msg.patch || {}) };

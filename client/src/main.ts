@@ -2,7 +2,7 @@ import './styles/tokens.css';
 import './styles/layout.css';
 import './styles/components.css';
 
-import { analyzeUrlApi, fetchHandoff, isValidHttpUrl, startDownload } from './api';
+import { analyzeUrlApi, fetchHandoff, isValidHttpUrl, shutdownServer, startDownload } from './api';
 import { initBatchDialog } from './components/batch-dialog';
 import { createDefaultConfig } from './components/config-defaults';
 import { mountConfigPanel } from './components/config-panel';
@@ -350,8 +350,29 @@ function initApp(): void {
     }
   });
 
-  // Handle Brave Extension Handoff (`/?handoff=<token>` or `/?url=<url>`)
   const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === 'sidepanel') {
+    document.body.classList.add('embed-sidepanel');
+  }
+
+  const shutdownBtn = document.getElementById('shutdown-server-btn') as HTMLButtonElement | null;
+  shutdownBtn?.addEventListener('click', async () => {
+    shutdownBtn.disabled = true;
+    try {
+      await shutdownServer();
+    } catch {
+      // connection may drop immediately on shutdown
+    }
+    try {
+      window.parent?.postMessage({ type: 'SITE_SNIFFER_STOPPED' }, '*');
+    } catch {
+      // ignore cross-origin parent
+    }
+    setBanner('Site Sniffer kapatıldı. Tekrar açmak için tarayıcıdaki Site Sniffer simgesine tıklayıp "Başlat" diyebilirsiniz.');
+    announcePolite('Site Sniffer kapatıldı.');
+  });
+
+  // Handle Brave Extension Handoff (`/?handoff=<token>` or `/?url=<url>`)
   const handoffToken = params.get('handoff');
   const directUrl = params.get('url');
   if (handoffToken) {

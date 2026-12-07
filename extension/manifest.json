@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Site Sniffer — Brave İndirme & Video Yakalayıcı",
-  "version": "1.0.0",
-  "description": "Dosya indirmelerini çok parçalı Site Sniffer motoruna aktarır, sayfalardaki şifresiz video/ses akışlarını (.m3u8, .mpd, .mp4) yakalar.",
+  "version": "1.1.0",
+  "description": "Site Sniffer'ı konsolsuz tarayıcı içinden açıp kapatır, dosya indirmelerini çok parçalı motora aktarır ve video/ses akışlarını yakalar.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArz16vMNIX4SA2zUdhpoCsV2+8foySNz3gBlO8ZJcgo/fVgKNQtDFMihNDWoMP9OaHhjybxlObc8vqlQ9YCs0hcPam63g3cWvn5HGcoJb0QuipQOUK21IDwphF4taTqYFHMIb/k7g0jhR6hlZelVEIlNyYaampZPb5VHMgH4Qx+jLJyCKdvErKUG8oFYHDn38Uusa6KC6cUq+9AIKn7SndOpMJokjYF2cJXVFJ2L4FYB+375+U2Ihc7QuumGd6LzWGBhHS33C1id28E6OAOkM93cgTFKV08S4pWs6hOGAOoLOfWMgCk/dHewQI02OycgdzFl+bmZeCGHU9HUOtvejHwIDAQAB",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -17,6 +18,9 @@
       "128": "icons/icon-128.png"
     }
   },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -28,7 +32,9 @@
     "cookies",
     "contextMenus",
     "storage",
-    "notifications"
+    "notifications",
+    "nativeMessaging",
+    "sidePanel"
   ],
   "host_permissions": [
     "http://*/*",

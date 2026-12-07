@@ -1,6 +1,6 @@
 {
   "name": "site-sniffer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "type": "module",
   "description": "Local multi-segment HTTP download manager and 1800+ site media studio (yt-dlp + FFmpeg) with Ave monochrome theme and Brave/Chromium MV3 extension.",
@@ -19,7 +19,8 @@
   },
   "scripts": {
     "setup": "node scripts/setup-binaries.mjs",
-    "bootstrap": "node scripts/setup-binaries.mjs && vite build",
+    "install:bridge": "node scripts/install-native-host.mjs",
+    "bootstrap": "node scripts/setup-binaries.mjs && node scripts/install-native-host.mjs && vite build",
     "dev:server": "node --watch server/index.mjs",
     "dev:client": "vite",
     "build": "vite build",

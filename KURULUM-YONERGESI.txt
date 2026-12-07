@@ -1,5 +1,5 @@
 ====================================================================
-  SITE SNIFFER — KURULUM VE KULLANIM YÖNERGESİ (v1.0.0)
+  SITE SNIFFER — KURULUM VE KULLANIM YÖNERGESİ (v1.1.0)
 ====================================================================
 
 1. GEREKSİNİM (SADECE İLK SEFERDE)
@@ -9,21 +9,19 @@
   https://nodejs.org
 
 
-2. UYGULAMAYI BAŞLATMA (TEK TIK)
+2. İLK KURULUM (TEK TIK — BİR KEZ ÇALIŞTIRIN)
 --------------------------------------------------------------------
-1) Bu ZIP dosyasını bir klasöre çıkarın (ör. Belgeler\Site-Sniffer).
-2) Klasör içindeki "Start-Site-Sniffer.bat" dosyasına çift tıklayın.
+1) Bu ZIP dosyasını kalıcı bir klasöre çıkarın (ör. Belgeler\Site-Sniffer).
+   (Not: Eklentinin PC yeniden başlayınca kaybolmaması için geçici
+   klasör yerine kalıcı bir yere çıkarın ve sonra klasörü taşımayın.)
+2) Klasör içindeki "Start-Site-Sniffer.bat" dosyasına bir kez çift tıklayın.
    (macOS / Linux için terminalde: chmod +x start.sh && ./start.sh)
-3) İlk açılışta uygulama gerekli paketleri, yt-dlp, FFmpeg ve FFprobe
-   araçlarını otomatik indirip kurar (1–2 dakika sürebilir).
-4) Kurulum bitince tarayıcınızda şu adres otomatik açılır:
-   http://127.0.0.1:3456
-
-Not: Uygulamayı kullandığınız sürece açılan komut penceresini açık
-bırakın. İşiniz bittiğinde pencereyi kapatabilirsiniz.
+3) İlk açılışta paketler, yt-dlp, FFmpeg, FFprobe ve tarayıcı köprüsü
+   otomatik kurulur, ardından Site Sniffer arka planda KONSOLSUZ başlar
+   ve tarayıcınız http://127.0.0.1:3456 adresine açılır.
 
 
-3. BRAVE / CHROME / EDGE TARAYICI EKLENTİSİNİ KURMA
+3. BRAVE / CHROME / EDGE EKLENTİSİNİ EKLEME (TARAYICIDAN AÇ / KAPAT)
 --------------------------------------------------------------------
 Eklenti dosyaları bu klasörün içindeki "extension" dizinindedir.
 
@@ -36,12 +34,16 @@ Eklenti dosyaları bu klasörün içindeki "extension" dizinindedir.
 4) Bu klasörün içindeki "extension" klasörünü seçin.
 5) Eklenti simgesini tarayıcı araç çubuğuna sabitleyin.
 
-Eklenti ne yapar?
-- Büyük dosya indirmelerini otomatik yakalayıp çok parçalı (8–16x)
-  Site Sniffer motoruna aktarır (sunucu kapalıysa tarayıcı normal indirir).
-- Gezdiğiniz sayfalardaki şifresiz .m3u8 / .mpd / .mp4 / .mp3 akışlarını
-  yakalayıp simgede sayısını gösterir; tek tıkla indirebilirsiniz.
-- Herhangi bir linke sağ tıklayıp "Site Sniffer ile İndir" diyebilirsiniz.
+Bundan sonra siyah konsol penceresi hiç açılmaz:
+- Sağ üstteki Site Sniffer simgesine tıklayıp tek tıkla "Başlat" / "Kapat"
+  diyebilirsiniz (kapalıyken 0 RAM/CPU harcar).
+- "Yan Panelde Aç" ile Site Sniffer'ı doğrudan tarayıcının sağ kenarında,
+  "Tam Sekmede Aç" ile yeni sekmede kullanabilirsiniz.
+- Motor kapalıyken bile "Paneli Aç" veya bir video için "İndir" dediğinizde
+  arka planda sessizce otomatik uyanır.
+- Web sayfasının sağ üstündeki "Kapat" düğmesinden de motoru kapatabilirsiniz.
+- İsterseniz konsolsuz doğrudan açmak için "Start-Site-Sniffer.vbs"
+  dosyasına da çift tıklayabilirsiniz.
 
 
 4. HIZLI KULLANIM İPUÇLARI
@@ -60,10 +62,11 @@ Eklenti ne yapar?
 
 5. SORUN GİDERME
 --------------------------------------------------------------------
+- "Tarayıcı köprüsü kurulu değil": Klasördeki Start-Site-Sniffer.bat
+  dosyasını bir kez çalıştırın (klasörü taşıdıysanız tekrar çalıştırın).
 - "Node.js bulunamadı": https://nodejs.org adresinden Node.js LTS
   kurun, kurulum sonrası Start-Site-Sniffer.bat'ı tekrar açın.
 - YouTube analiz/indirme hatası: Sağ üst "Ayarlar" -> "yt-dlp Güncelle"
   düğmesine tıklayın.
-- Eklenti "Sunucu Kapalı" gösteriyor: Önce Start-Site-Sniffer.bat'ı açın.
 - Tüm işlem %100 yerel bilgisayarınızda çalışır; dış sunucuya veri
   gönderilmez.

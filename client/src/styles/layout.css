@@ -74,6 +74,15 @@
     gap: var(--space-6);
   }
 
+  body.embed-sidepanel .site-header {
+    display: none;
+  }
+
+  body.embed-sidepanel .app-shell {
+    padding: var(--space-3) var(--space-3) var(--space-5);
+    gap: var(--space-4);
+  }
+
   /* Command Paste Section — floating Ave panel on #565656 desk */
   .paste-section {
     display: flex;

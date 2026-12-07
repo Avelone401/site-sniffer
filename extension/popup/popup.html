@@ -13,12 +13,19 @@
         <img src="../icons/icon-48.png" alt="" width="22" height="22" />
         <span class="pop-title">Site Sniffer</span>
       </div>
-      <span id="server-badge" class="badge badge-warn">Bağlanıyor…</span>
+      <span id="server-badge" class="badge badge-warn">Kontrol ediliyor…</span>
     </header>
 
     <main class="pop-main">
-      <section id="offline-banner" class="alert" hidden>
-        Yerel Site Sniffer sunucusuna (<code>127.0.0.1:3456</code>) ulaşılamıyor. Proje klasöründe <code>npm start</code> çalıştırın.
+      <section class="card power-card">
+        <div class="power-row">
+          <div class="power-info">
+            <strong id="power-title">Arka Plan Motoru</strong>
+            <small id="power-desc">Konsolsuz arka planda çalışır</small>
+          </div>
+          <button type="button" id="power-toggle-btn" class="btn btn-primary">Başlat</button>
+        </div>
+        <div id="power-error" class="alert" hidden></div>
       </section>
 
       <section class="card">
@@ -68,7 +75,10 @@
     </main>
 
     <footer class="pop-footer">
-      <button type="button" id="open-dashboard-btn" class="btn btn-secondary full">Site Sniffer Panelini Aç</button>
+      <div class="footer-grid">
+        <button type="button" id="open-sidepanel-btn" class="btn btn-primary">Yan Panelde Aç</button>
+        <button type="button" id="open-dashboard-btn" class="btn btn-secondary">Tam Sekmede Aç</button>
+      </div>
     </footer>
 
     <script src="popup.js" type="module"></script>

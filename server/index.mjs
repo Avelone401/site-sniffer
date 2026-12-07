@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 
 dns.setDefaultResultOrder('ipv4first');
-import { getBinaryStatus, ROOT_DIR, updateYtDlp } from './binaries.mjs';
+import { DOWNLOADS_DIR, getBinaryStatus, ROOT_DIR, updateYtDlp } from './binaries.mjs';
 import { probeHttpUrl } from './http-engine.mjs';
 import { JobManager } from './jobs.mjs';
 import { loadServerSettings, updateServerSettings } from './settings.mjs';
@@ -18,7 +18,7 @@ import {
 } from './validation.mjs';
 import { analyzeUrl } from './ytdlp.mjs';
 
-export function createApp() {
+export function createApp({ onShutdown } = {}) {
   const app = express();
   const jobs = new JobManager();
   const handoffStore = new Map(); // token -> { url, title, headers, modeHint, createdAt }
@@ -38,7 +38,7 @@ export function createApp() {
     ) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Site-Sniffer-Control');
     }
     if (req.method === 'OPTIONS') {
       return res.sendStatus(204);
@@ -86,6 +86,30 @@ export function createApp() {
       res.json(result);
     } catch (err) {
       res.status(500).json({ error: `yt-dlp güncellenemedi: ${err.message}` });
+    }
+  });
+
+  // Graceful browser-triggered shutdown (loopback + trusted origin or native-host header only)
+  app.post('/api/shutdown', (req, res) => {
+    const ip = req.socket?.remoteAddress || '';
+    const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+    const origin = req.headers.origin || '';
+    const hasControlHeader = req.headers['x-site-sniffer-control'] === '1';
+    const isTrustedOrigin =
+      origin.startsWith('chrome-extension://') ||
+      origin.startsWith('moz-extension://') ||
+      origin === 'http://127.0.0.1:3456' ||
+      origin === 'http://localhost:3456' ||
+      origin === 'http://localhost:5173';
+
+    if (!isLoopback || (!isTrustedOrigin && !hasControlHeader)) {
+      return res.status(403).json({ error: 'Yetkisiz kapatma isteği.' });
+    }
+
+    res.json({ ok: true, stopping: true });
+
+    if (typeof onShutdown === 'function') {
+      setTimeout(() => onShutdown(), 30);
     }
   });
 
@@ -404,8 +428,39 @@ if (
 ) {
   const port = Number(process.env.PORT || 3456);
   const host = process.env.HOST || '127.0.0.1';
-  const app = createApp();
-  app.listen(port, host, () => {
+  const pidFile = path.join(DOWNLOADS_DIR, 'server.pid');
+  let server;
+
+  const cleanupPid = () => {
+    try {
+      if (fs.existsSync(pidFile)) fs.unlinkSync(pidFile);
+    } catch {
+      // ignore
+    }
+  };
+
+  const gracefulExit = () => {
+    cleanupPid();
+    if (server) {
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 600).unref();
+    } else {
+      process.exit(0);
+    }
+  };
+
+  const app = createApp({ onShutdown: gracefulExit });
+  server = app.listen(port, host, () => {
+    try {
+      fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
+      fs.writeFileSync(pidFile, String(process.pid), 'utf8');
+    } catch {
+      // ignore
+    }
     console.log(`Site Sniffer listening at http://${host}:${port}`);
   });
+
+  process.on('SIGINT', gracefulExit);
+  process.on('SIGTERM', gracefulExit);
+  process.on('exit', cleanupPid);
 }

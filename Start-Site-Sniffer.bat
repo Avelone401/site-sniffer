@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Site Sniffer
+title Site Sniffer Kurulum
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -41,11 +41,12 @@ if not exist "dist\index.html" (
   )
 )
 
-echo.
-echo [Site Sniffer] Baslatiliyor: http://127.0.0.1:3456
-echo [Site Sniffer] Kapatmak icin bu pencereyi kapatabilir veya Ctrl+C basabilirsiniz.
-echo.
+echo [Site Sniffer] Tarayici koprusu kaydediliyor ^(konsolsuz ac/kapat^)...
+call node scripts/install-native-host.mjs
+if errorlevel 1 (
+  echo [Site Sniffer] Uyari: Tarayici koprusu kaydedilemedi, arka plan motoru yine de baslatiliyor.
+)
 
-start "" cmd /c "timeout /t 2 /nobreak >nul && start http://127.0.0.1:3456"
-node server/index.mjs
-pause
+echo [Site Sniffer] Arka planda konsolsuz baslatiliyor...
+start "" wscript.exe //nologo "%~dp0Start-Site-Sniffer.vbs"
+exit /b 0

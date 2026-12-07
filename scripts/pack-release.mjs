@@ -20,6 +20,7 @@ const INCLUDE_FILES = [
   'LICENSE',
   'README.md',
   'Start-Site-Sniffer.bat',
+  'Start-Site-Sniffer.vbs',
   'start.sh',
 ];
 
@@ -28,16 +29,25 @@ const INCLUDE_DIRS = [
   'client',
   'dist',
   'extension',
+  'native-host',
   'scripts',
   'tests',
 ];
+
+const EXCLUDE_NAMES = new Set([
+  '.DS_Store',
+  'Thumbs.db',
+  'com.sitesniffer.host.json',
+  'site-sniffer-host.cmd',
+  'site-sniffer-host.sh',
+]);
 
 function copyRecursive(src, dest) {
   const stat = fs.statSync(src);
   if (stat.isDirectory()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
-      if (entry === '.DS_Store' || entry === 'Thumbs.db') continue;
+      if (EXCLUDE_NAMES.has(entry)) continue;
       copyRecursive(path.join(src, entry), path.join(dest, entry));
     }
   } else {

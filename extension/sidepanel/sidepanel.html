@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Site Sniffer — Yan Panel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="sp-bar">
+      <div class="sp-brand">
+        <img src="../icons/icon-48.png" alt="" width="20" height="20" />
+        <span class="sp-title">Site Sniffer</span>
+        <span id="sp-status" class="sp-badge sp-badge-warn">Başlatılıyor…</span>
+      </div>
+      <div class="sp-actions">
+        <button type="button" id="sp-power-btn" class="sp-btn sp-btn-danger" disabled>Kapat</button>
+        <button type="button" id="sp-tab-btn" class="sp-btn">Tam Sekme</button>
+      </div>
+    </header>
+
+    <main class="sp-body">
+      <section id="sp-state-box" class="sp-state-wrap">
+        <div class="sp-card">
+          <h1 id="sp-state-title">Site Sniffer başlatılıyor…</h1>
+          <p id="sp-state-desc">Arka plan motoru konsolsuz olarak açılıyor, lütfen bir saniye bekleyin.</p>
+          <button type="button" id="sp-start-big-btn" class="sp-btn sp-btn-primary" hidden>Motoru Başlat</button>
+        </div>
+      </section>
+
+      <iframe
+        id="sp-frame"
+        class="sp-frame"
+        title="Site Sniffer"
+        hidden
+      ></iframe>
+    </main>
+
+    <script src="sidepanel.js" type="module"></script>
+  </body>
+</html>
