@@ -1,4 +1,5 @@
-const AUDIO_ODDS = 1_000_000;
+const AUDIO_ODDS = 1_000;
+const AUDIO_VOLUME = 0.5;
 const AUDIO_SRC = '/assets/rare.mp3';
 
 const IMAGE_MIN_DELAY_MS = 20_000;
@@ -31,6 +32,7 @@ function initRareAudio(): void {
   if (!rollOneIn(AUDIO_ODDS)) return;
 
   const audio = new Audio(AUDIO_SRC);
+  audio.volume = AUDIO_VOLUME;
   audio.preload = 'auto';
 
   const triggerOnFirstGesture = () => {
