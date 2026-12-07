@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Studio IDM</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="pop-header">
+      <div class="pop-brand">
+        <img src="../icons/icon-48.png" alt="" width="22" height="22" />
+        <span class="pop-title">Studio IDM</span>
+      </div>
+      <span id="server-badge" class="badge badge-warn">Bağlanıyor…</span>
+    </header>
+
+    <main class="pop-main">
+      <section id="offline-banner" class="alert" hidden>
+        Yerel Studio IDM sunucusuna (<code>127.0.0.1:3456</code>) ulaşılamıyor. Proje klasöründe <code>npm start</code> çalıştırın.
+      </section>
+
+      <section class="card">
+        <label class="toggle-row">
+          <span>
+            <strong>Otomatik İndirme Yakalama</strong>
+            <small>Büyük dosyaları Brave yerine çok parçalı motora aktarır</small>
+          </span>
+          <input type="checkbox" id="auto-intercept-toggle" checked />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <strong>Video / Akış Sniffer</strong>
+            <small>Sayfalardaki .m3u8, .mpd ve .mp4 akışlarını yakalar</small>
+          </span>
+          <input type="checkbox" id="sniffer-toggle" checked />
+        </label>
+      </section>
+
+      <section id="page-section" class="card" hidden>
+        <div class="section-head">
+          <h2>Aktif Sekme</h2>
+        </div>
+        <div id="page-title" class="page-name"></div>
+        <div class="btn-row">
+          <button type="button" id="inspect-tab-btn" class="btn btn-primary">Stüdyoda Kalite Seç</button>
+          <button type="button" id="quick-mp4-btn" class="btn btn-secondary">Hızlı 1080p</button>
+          <button type="button" id="quick-mp3-btn" class="btn btn-secondary">MP3</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Yakalanan Akışlar <span id="sniff-count" class="count">0</span></h2>
+          <button type="button" id="clear-sniff-btn" class="link-btn" hidden>Temizle</button>
+        </div>
+        <ul id="sniff-list" class="item-list" role="list"></ul>
+        <p id="sniff-empty" class="muted">Bu sekmede henüz video/ses akışı yakalanmadı. Videoyu oynattığınızda akışlar burada belirir.</p>
+      </section>
+
+      <section id="jobs-section" class="card" hidden>
+        <div class="section-head">
+          <h2>Son İndirmeler</h2>
+        </div>
+        <ul id="jobs-list" class="item-list" role="list"></ul>
+      </section>
+    </main>
+
+    <footer class="pop-footer">
+      <button type="button" id="open-dashboard-btn" class="btn btn-secondary full">Studio IDM Panelini Aç</button>
+    </footer>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

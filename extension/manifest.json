@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Studio IDM — Brave İndirme & Video Yakalayıcı",
+  "version": "1.0.0",
+  "description": "Dosya indirmelerini çok parçalı Studio IDM motoruna aktarır, sayfalardaki şifresiz video/ses akışlarını (.m3u8, .mpd, .mp4) yakalar.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Studio IDM",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "downloads",
+    "webRequest",
+    "tabs",
+    "cookies",
+    "contextMenus",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}

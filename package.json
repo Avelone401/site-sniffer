@@ -1,0 +1,41 @@
+{
+  "name": "studio-idm",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Local multi-segment HTTP download manager and 1800+ site media studio (yt-dlp + FFmpeg) with Ave monochrome theme and Brave/Chromium MV3 extension.",
+  "keywords": [
+    "download-manager",
+    "idm",
+    "youtube-downloader",
+    "yt-dlp",
+    "ffmpeg",
+    "brave-extension",
+    "chrome-extension",
+    "multi-segment"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-binaries.mjs",
+    "icons": "node scripts/generate-extension-icons.mjs",
+    "bootstrap": "node scripts/setup-binaries.mjs && node scripts/generate-extension-icons.mjs && vite build",
+    "dev:server": "node --watch server/index.mjs",
+    "dev:client": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "pack:release": "vite build && node scripts/pack-release.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

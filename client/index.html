@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      try {
+        const saved = localStorage.getItem('ave-color-scheme');
+        if (saved === 'dark' || saved === 'light dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <title>Studio IDM — Evrensel İndirme Yöneticisi</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23565656' stroke='%23a8a8a8' stroke-width='1.5'/%3E%3Cpath d='M16 7v11m0 0l-5-5m5 5l5-5M8 23h16' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">Ana içeriğe atla</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">Studio IDM</span>
+            <span class="brand-sub">Evrensel İndirme &amp; Medya Yöneticisi</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="global-speed-pill" class="tag tag-accent mono" hidden>↓ 0 KB/s</span>
+
+          <button type="button" id="open-batch-btn" class="btn btn-secondary btn-sm">
+            Toplu Ekle
+          </button>
+
+          <button type="button" id="open-ext-btn" class="btn btn-secondary btn-sm">
+            Brave Eklentisi
+          </button>
+
+          <button type="button" id="health-pill" class="status-pill" aria-label="Sistem araç durumunu aç">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="health-pill-text">Kontrol ediliyor…</span>
+          </button>
+
+          <button type="button" id="open-settings-btn" class="btn btn-secondary btn-sm">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="10" cy="10" r="3" />
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round" />
+            </svg>
+            <span>Ayarlar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-shell" tabindex="-1">
+      <section class="paste-section" aria-labelledby="app-title">
+        <div class="paste-header">
+          <h1 id="app-title" class="page-title">Herhangi bir bağlantıyı yapıştırın — IDM hızında indirin</h1>
+          <p class="page-subtitle">Direkt dosyaları 16 parçaya kadar paralel hızlandırır; YouTube, X, Instagram, TikTok, Twitch ve HLS/DASH akışlarında tam kalite ve kesme kontrolü sunar.</p>
+        </div>
+
+        <form id="url-form" class="url-bar-form" novalidate>
+          <label for="yt-url-input" class="visually-hidden">İndirilecek dosya veya video bağlantısı</label>
+          <div id="url-dropzone" class="url-input-group">
+            <span class="url-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M8.5 11.5l3-3M7 13a3.5 3.5 0 0 1 0-5l2-2a3.5 3.5 0 0 1 5 5l-1 1M13 7a3.5 3.5 0 0 1 0 5l-2 2a3.5 3.5 0 0 1-5-5l1-1" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input
+              id="yt-url-input"
+              name="url"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="go"
+              required
+              placeholder="Video linki (YouTube, X, Twitch...) veya direkt dosya URL'si (.zip, .iso, .exe, .m3u8)..."
+              aria-describedby="url-hint"
+              data-error="url-error"
+            />
+            <button type="button" id="clear-url-btn" class="icon-btn" aria-label="Bağlantıyı temizle" hidden>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" id="paste-btn" class="btn btn-ghost btn-sm">
+              Panodan Yapıştır
+            </button>
+            <button type="submit" id="analyze-btn" class="btn btn-primary">
+              Analiz Et
+            </button>
+          </div>
+          <div class="url-meta-row">
+            <span id="url-hint" class="field-hint">İpucu: Sayfada herhangi bir yerde <kbd>Ctrl</kbd>+<kbd>V</kbd> yaparak bağlantıyı anında analiz edebilirsiniz.</span>
+          </div>
+          <div id="url-error" class="field-error" role="alert" hidden></div>
+        </form>
+      </section>
+
+      <div id="workspace-banner" class="alert-banner" role="alert" hidden></div>
+
+      <section id="empty-state" class="empty-state" aria-label="Başlangıç rehberi">
+        <div class="empty-grid">
+          <div class="empty-card">
+            <span class="empty-kicker">01 · Çok Parçalı HTTP Motoru</span>
+            <h2>IDM Hızında Dosya İndirme</h2>
+            <p>Büyük dosyaları 16 paralel bağlantıya kadar bölerek indirir. Duraklat/Devam Et, hız sınırı, canlı parça haritası, link yenileme ve otomatik kategori klasörleme destekler.</p>
+          </div>
+          <div class="empty-card">
+            <span class="empty-kicker">02 · 1.800+ Medya Sitesi</span>
+            <h2>Tam Kalite &amp; Klip Stüdyosu</h2>
+            <p>YouTube, X, Instagram, TikTok, Twitch, Reddit, Vimeo, SoundCloud ve şifresiz HLS/DASH akışlarında 4K/HDR/60fps, codec, MP3/FLAC, kesme, altyazı ve SponsorBlock kontrolü.</p>
+          </div>
+          <div class="empty-card">
+            <span class="empty-kicker">03 · Brave Tarayıcı Eklentisi</span>
+            <h2>Otomatik Yakalama &amp; Sniffer</h2>
+            <p>Brave eklentisi büyük dosya indirmelerini otomatik yakalar, sayfadaki .m3u8/.mpd/.mp4 akışlarını tespit eder ve oturum çerezlerini güvenli şekilde yerel motora aktarır.</p>
+          </div>
+        </div>
+        <div class="supported-strip">
+          <span class="supported-label">Desteklenen türler:</span>
+          <span class="tag">Direkt HTTP/HTTPS (16x Parça)</span>
+          <span class="tag">YouTube &amp; Shorts</span>
+          <span class="tag">X / Instagram / TikTok / Twitch</span>
+          <span class="tag">HLS (.m3u8) &amp; DASH (.mpd)</span>
+          <span class="tag">Oynatma Listeleri</span>
+          <span class="tag">Toplu İndirme Kuyruğu</span>
+        </div>
+      </section>
+
+      <section id="loading-skeleton" class="studio-workspace" aria-label="Bağlantı analiz ediliyor" aria-busy="true" hidden>
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-thumb"></div>
+          <div class="skeleton-box skeleton-title"></div>
+          <div class="skeleton-box skeleton-line"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-line"></div>
+          <div class="skeleton-row">
+            <div class="skeleton-box skeleton-pill"></div>
+            <div class="skeleton-box skeleton-pill"></div>
+            <div class="skeleton-box skeleton-pill"></div>
+            <div class="skeleton-box skeleton-pill"></div>
+          </div>
+          <div class="skeleton-box skeleton-block"></div>
+          <div class="skeleton-box skeleton-block"></div>
+        </div>
+      </section>
+
+      <section id="file-workspace" class="file-workspace" aria-label="Direkt dosya indirme yapılandırması" hidden></section>
+
+      <section id="playlist-section" class="playlist-panel" aria-labelledby="playlist-heading" hidden></section>
+
+      <section id="studio-workspace" class="studio-workspace" aria-label="Medya yapılandırma alanı" hidden>
+        <aside id="video-preview-slot" class="preview-column"></aside>
+        <div id="config-panel-slot" class="config-column"></div>
+      </section>
+
+      <section id="queue-section" class="queue-section" aria-labelledby="queue-heading" hidden>
+        <div class="queue-header">
+          <div class="queue-title-group">
+            <h2 id="queue-heading">İndirme Yöneticisi &amp; Kuyruk</h2>
+            <span id="queue-count" class="count-badge">0</span>
+          </div>
+          <div class="queue-toolbar-actions">
+            <button type="button" id="pause-all-btn" class="btn btn-ghost btn-sm" hidden>Tümünü Duraklat</button>
+            <button type="button" id="resume-all-btn" class="btn btn-ghost btn-sm" hidden>Tümünü Devam Et</button>
+            <button type="button" id="clear-history-btn" class="btn btn-ghost btn-sm" hidden>Tamamlananları Temizle</button>
+          </div>
+        </div>
+
+        <div class="queue-filter-bar">
+          <div id="queue-filter-tabs" class="filter-tabs" role="group" aria-label="Kategori filtresi">
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">Tümü</button>
+            <button type="button" class="filter-chip" data-filter="active" aria-pressed="false">Aktif</button>
+            <button type="button" class="filter-chip" data-filter="completed" aria-pressed="false">Tamamlanan</button>
+            <button type="button" class="filter-chip" data-filter="video" aria-pressed="false">Videolar</button>
+            <button type="button" class="filter-chip" data-filter="audio" aria-pressed="false">Müzik</button>
+            <button type="button" class="filter-chip" data-filter="compressed" aria-pressed="false">Sıkıştırılmış</button>
+            <button type="button" class="filter-chip" data-filter="programs" aria-pressed="false">Programlar</button>
+            <button type="button" class="filter-chip" data-filter="documents" aria-pressed="false">Belgeler</button>
+          </div>
+          <label for="queue-search-input" class="visually-hidden">İndirmelerde ara</label>
+          <input id="queue-search-input" type="search" class="text-input queue-search" placeholder="İndirmelerde ara…" />
+        </div>
+
+        <ul id="queue-list" class="queue-list" role="list"></ul>
+      </section>
+    </main>
+
+    <!-- Settings Dialog -->
+    <dialog id="settings-dialog" class="modal-dialog modal-wide" aria-labelledby="settings-title">
+      <div class="dialog-header">
+        <h2 id="settings-title">Ayarlar &amp; IDM Motoru</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Ayarları kapat">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <fieldset class="settings-fieldset">
+          <legend>Görünüm Teması</legend>
+          <div class="radio-grid cols-3" id="theme-selector">
+            <label class="choice-pill">
+              <input type="radio" name="theme-pref" value="classic" checked />
+              <span>Ave Klasik</span>
+            </label>
+            <label class="choice-pill">
+              <input type="radio" name="theme-pref" value="dark" />
+              <span>Ave Koyu</span>
+            </label>
+            <label class="choice-pill">
+              <input type="radio" name="theme-pref" value="system" />
+              <span id="theme-system-label">Sistem</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <form id="server-settings-form" class="settings-fieldset">
+          <legend>IDM Kayıt &amp; Hızlandırma Ayarları</legend>
+          <div class="settings-row">
+            <label for="save-dir-input" class="field-label">Yerel Kayıt Klasörü</label>
+            <span id="save-dir-hint" class="field-hint">İndirilen dosyalar doğrudan bu klasöre (ve seçiliyse kategori alt klasörlerine) kaydedilir.</span>
+            <input id="save-dir-input" name="saveDir" type="text" class="text-input mono" aria-describedby="save-dir-hint" />
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="categorize-toggle" name="categorizeByType" checked />
+            <span>Kategoriye göre alt klasörlere otomatik ayır (Videolar, Müzik, Sıkıştırılmış, Programlar, Belgeler)</span>
+          </label>
+
+          <div class="controls-row">
+            <div class="field-col">
+              <label for="default-conns-select" class="field-label">Varsayılan Paralel Parça</label>
+              <select id="default-conns-select" name="defaultConnections">
+                <option value="1">1 bağlantı (Tekli)</option>
+                <option value="4">4 parça</option>
+                <option value="8" selected>8 parça (Önerilen)</option>
+                <option value="12">12 parça</option>
+                <option value="16">16 parça (Maksimum)</option>
+              </select>
+            </div>
+            <div class="field-col">
+              <label for="max-concurrent-select" class="field-label">Eşzamanlı İndirme Limiti</label>
+              <select id="max-concurrent-select" name="maxConcurrent">
+                <option value="1">1 eşzamanlı</option>
+                <option value="2">2 eşzamanlı</option>
+                <option value="3" selected>3 eşzamanlı</option>
+                <option value="4">4 eşzamanlı</option>
+                <option value="6">6 eşzamanlı</option>
+              </select>
+            </div>
+            <div class="field-col">
+              <label for="speed-limit-select" class="field-label">Global Hız Sınırı</label>
+              <select id="speed-limit-select" name="speedLimitKbps">
+                <option value="0">Sınırsız</option>
+                <option value="512">512 KB/s</option>
+                <option value="1024">1 MB/s</option>
+                <option value="2048">2 MB/s</option>
+                <option value="5120">5 MB/s</option>
+                <option value="10240">10 MB/s</option>
+                <option value="25600">25 MB/s</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="diag-actions">
+            <button type="submit" id="save-server-settings-btn" class="btn btn-primary btn-sm">Motor Ayarlarını Kaydet</button>
+            <span id="server-settings-msg" class="field-hint"></span>
+          </div>
+        </form>
+
+        <fieldset class="settings-fieldset">
+          <legend>Tarayıcı Tercihleri</legend>
+          <div class="settings-row">
+            <label for="cookies-select" class="field-label">Harici tarayıcı çerezleri (eklenti kullanmıyorsanız)</label>
+            <span id="cookies-hint" class="field-hint">Brave kullanıyorsanız bunun yerine Studio IDM Brave Eklentisi üzerinden göndermeniz önerilir.</span>
+            <select id="cookies-select" name="cookiesFromBrowser" aria-describedby="cookies-hint">
+              <option value="none">Çerez kullanma (Varsayılan)</option>
+              <option value="firefox">Mozilla Firefox</option>
+              <option value="chrome">Google Chrome</option>
+              <option value="edge">Microsoft Edge</option>
+              <option value="brave">Brave</option>
+              <option value="opera">Opera</option>
+            </select>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="auto-save-toggle" />
+            <span>Kayıt klasörüne ek olarak tarayıcı indirme çubuğuna da kopya indir</span>
+          </label>
+        </fieldset>
+
+        <section class="settings-fieldset" aria-labelledby="diag-heading">
+          <div class="diag-header">
+            <h3 id="diag-heading">Medya &amp; İndirme Motorları</h3>
+            <div class="diag-actions">
+              <button type="button" id="refresh-health-btn" class="btn btn-ghost btn-sm">Yenile</button>
+              <button type="button" id="update-ytdlp-btn" class="btn btn-secondary btn-sm">yt-dlp Güncelle</button>
+            </div>
+          </div>
+          <div id="diag-table-wrap"></div>
+          <div id="diag-update-output" class="diag-note" hidden></div>
+        </section>
+      </div>
+    </dialog>
+
+    <!-- Batch URL Dialog -->
+    <dialog id="batch-dialog" class="modal-dialog modal-wide" aria-labelledby="batch-title">
+      <div class="dialog-header">
+        <h2 id="batch-title">Toplu Bağlantı Ekle (Kuyruk)</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Kapat">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <form id="batch-form" class="dialog-body">
+        <div class="field-col">
+          <label for="batch-urls-input" class="field-label">Her satıra bir bağlantı yapıştırın (en fazla 50)</label>
+          <textarea id="batch-urls-input" class="text-input batch-textarea mono" rows="7" required placeholder="https://example.com/archive.zip&#10;https://www.youtube.com/watch?v=..."></textarea>
+        </div>
+        <div class="controls-row">
+          <div class="field-col">
+            <label for="batch-engine-select" class="field-label">İndirme Türü</label>
+            <select id="batch-engine-select" name="engine">
+              <option value="auto">Otomatik Algıla (Dosya / Medya)</option>
+              <option value="http">Hepsini Direkt HTTP (Çok Parçalı) İndir</option>
+              <option value="media">Hepsini Video/Medya (yt-dlp) İndir</option>
+            </select>
+          </div>
+          <div class="field-col">
+            <label for="batch-quality-select" class="field-label">Medya Kalitesi</label>
+            <select id="batch-quality-select" name="resolution">
+              <option value="best">En Yüksek Kalite (MP4)</option>
+              <option value="1080" selected>1080p MP4</option>
+              <option value="720">720p MP4</option>
+              <option value="audio_mp3">Sadece Ses (MP3 320k)</option>
+            </select>
+          </div>
+        </div>
+        <div id="batch-error" class="field-error" role="alert" hidden></div>
+        <div class="diag-actions">
+          <button type="submit" id="batch-submit-btn" class="btn btn-primary">Hepsini Kuyruğa Ekle</button>
+          <button type="button" class="btn btn-ghost" data-close-dialog>Vazgeç</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Brave Extension Setup Dialog -->
+    <dialog id="extension-dialog" class="modal-dialog modal-wide" aria-labelledby="ext-dialog-title">
+      <div class="dialog-header">
+        <h2 id="ext-dialog-title">Brave / Chromium Eklentisi Kurulumu</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Kapat">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="page-subtitle">Studio IDM Brave eklentisi ile tarayıcıdaki büyük dosya indirmelerini otomatik çok parçalı motora aktarabilir, sayfalardaki şifresiz video akışlarını (.m3u8/.mpd/.mp4) yakalayıp tek tıkla indirebilirsiniz.</p>
+
+        <div class="field-col">
+          <span class="field-label">Eklenti Klasörü Yolu</span>
+          <div class="copy-row">
+            <code id="ext-path-code" class="code-box" style="flex:1"></code>
+            <button type="button" id="copy-ext-path-btn" class="btn btn-secondary btn-sm">Yolu Kopyala</button>
+          </div>
+        </div>
+
+        <ol class="setup-steps">
+          <li>Brave adres çubuğuna <code>brave://extensions</code> yazıp açın.</li>
+          <li>Sağ üstten <strong>Geliştirici modu (Developer mode)</strong> anahtarını açın.</li>
+          <li>Sol üstten <strong>Paketsiz öğe yükle (Load unpacked)</strong> butonuna tıklayıp yukarıdaki <code>extension</code> klasörünü seçin.</li>
+          <li>Eklenti ikonunu araç çubuğuna sabitleyin — sunucu açıkken dosya yakalama ve video sniffer anında devreye girer.</li>
+        </ol>
+      </div>
+    </dialog>
+
+    <!-- Link Refresh Dialog (IDM Expired Link Renewal) -->
+    <dialog id="refresh-url-dialog" class="modal-dialog" aria-labelledby="refresh-url-title">
+      <div class="dialog-header">
+        <h2 id="refresh-url-title">Süresi Dolmuş Bağlantıyı Yenile</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Kapat">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <form id="refresh-url-form" class="dialog-body">
+        <div class="field-col">
+          <label for="refresh-url-input" class="field-label">Yeni indirme bağlantısı</label>
+          <span class="field-hint">Mevcut indirilen parçalar korunur ve indirme kaldığı yerden devam eder.</span>
+          <input id="refresh-url-input" type="url" class="text-input" required placeholder="https://..." />
+        </div>
+        <div id="refresh-url-error" class="field-error" role="alert" hidden></div>
+        <div class="diag-actions">
+          <button type="submit" class="btn btn-primary">Bağlantıyı Güncelle &amp; Devam Et</button>
+          <button type="button" class="btn btn-ghost" data-close-dialog>Vazgeç</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Log Dialog -->
+    <dialog id="log-dialog" class="modal-dialog modal-wide" aria-labelledby="log-dialog-title">
+      <div class="dialog-header">
+        <h2 id="log-dialog-title">İşlem Günlüğü</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Günlüğü kapat">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="log-cmd-block">
+          <div class="log-label-row">
+            <span class="field-label">Çalıştırılan Komut / Motor</span>
+            <button type="button" id="copy-cmd-btn" class="btn btn-ghost btn-sm">Komutu Kopyala</button>
+          </div>
+          <pre id="log-cmd-pre" class="code-box"></pre>
+        </div>
+        <div class="log-out-block">
+          <span class="field-label">Çıktı Satırları</span>
+          <pre id="log-lines-pre" class="code-box code-scroll"></pre>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="sr-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <div id="sr-assertive" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
