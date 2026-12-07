@@ -22,7 +22,7 @@ export function writeTempNetscapeCookies(cookies = []) {
     lines.push(`${domain}\t${includeSub}\t${cookiePath}\t${secure}\t${expiry}\t${c.name}\t${c.value ?? ''}`);
   }
   if (lines.length <= 1) return null;
-  const tmpFile = path.join(os.tmpdir(), `studio-idm-ck-${crypto.randomBytes(6).toString('hex')}.txt`);
+  const tmpFile = path.join(os.tmpdir(), `site-sniffer-ck-${crypto.randomBytes(6).toString('hex')}.txt`);
   fs.writeFileSync(tmpFile, lines.join('\n') + '\n', { encoding: 'utf8', mode: 0o600 });
   return tmpFile;
 }

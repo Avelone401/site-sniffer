@@ -134,7 +134,7 @@ function initApp(): void {
       if (result.type === 'file') {
         activeVideo = null;
         activeFile = result;
-        document.title = `${result.filename} — Studio IDM`;
+        document.title = `${result.filename} — Site Sniffer`;
         renderFilePanel(fileWorkspace, result, settings.getServerSettings().defaultConnections, {
           onStartDownload: async (payload) => {
             setBanner(null);
@@ -162,7 +162,7 @@ function initApp(): void {
       if (result.type === 'playlist') {
         activeVideo = null;
         activeFile = null;
-        document.title = `${result.title} — Studio IDM`;
+        document.title = `${result.title} — Site Sniffer`;
         renderPlaylistPanel(playlistSection, result, {
           onSelectVideo: (entry) => {
             urlInput.value = entry.url;
@@ -199,7 +199,7 @@ function initApp(): void {
 
       activeVideo = result;
       activeFile = null;
-      document.title = `${result.title} — Studio IDM`;
+      document.title = `${result.title} — Site Sniffer`;
       const initialCfg = createDefaultConfig(result);
 
       renderVideoPreview(previewSlot, result, initialCfg, () => {
@@ -325,7 +325,7 @@ function initApp(): void {
     setUrlError(null);
     setBanner(null);
     setViewState('empty');
-    document.title = 'Studio IDM — Evrensel İndirme Yöneticisi';
+    document.title = 'Site Sniffer — Evrensel İndirme Yöneticisi';
     urlInput.focus();
   });
 

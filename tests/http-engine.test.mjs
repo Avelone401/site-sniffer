@@ -19,7 +19,7 @@ describe('MultiSegmentDownloadTask (8-segment Range, Pause/Resume & Link Refresh
   let tempRoot;
 
   before(async () => {
-    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-idm-http-test-'));
+    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-sniffer-http-test-'));
 
     fileServer = http.createServer((req, res) => {
       const urlPath = req.url || '/';

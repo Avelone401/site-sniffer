@@ -9,7 +9,7 @@ function getDefaultSaveDir() {
   const userDownloads = path.join(os.homedir(), 'Downloads');
   try {
     if (fs.existsSync(userDownloads)) {
-      return path.join(userDownloads, 'StudioIDM');
+      return path.join(userDownloads, 'SiteSniffer');
     }
   } catch {
     // fallback to project downloads dir

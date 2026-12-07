@@ -1,5 +1,5 @@
 ====================================================================
-  STUDIO IDM — KURULUM VE KULLANIM YÖNERGESİ (v1.0.0)
+  SITE SNIFFER — KURULUM VE KULLANIM YÖNERGESİ (v1.0.0)
 ====================================================================
 
 1. GEREKSİNİM (SADECE İLK SEFERDE)
@@ -11,8 +11,8 @@
 
 2. UYGULAMAYI BAŞLATMA (TEK TIK)
 --------------------------------------------------------------------
-1) Bu ZIP dosyasını bir klasöre çıkarın (ör. Belgeler\Studio-IDM).
-2) Klasör içindeki "Start-Studio-IDM.bat" dosyasına çift tıklayın.
+1) Bu ZIP dosyasını bir klasöre çıkarın (ör. Belgeler\Site-Sniffer).
+2) Klasör içindeki "Start-Site-Sniffer.bat" dosyasına çift tıklayın.
    (macOS / Linux için terminalde: chmod +x start.sh && ./start.sh)
 3) İlk açılışta uygulama gerekli paketleri, yt-dlp, FFmpeg ve FFprobe
    araçlarını otomatik indirip kurar (1–2 dakika sürebilir).
@@ -38,10 +38,10 @@ Eklenti dosyaları bu klasörün içindeki "extension" dizinindedir.
 
 Eklenti ne yapar?
 - Büyük dosya indirmelerini otomatik yakalayıp çok parçalı (8–16x)
-  Studio IDM motoruna aktarır (sunucu kapalıysa tarayıcı normal indirir).
+  Site Sniffer motoruna aktarır (sunucu kapalıysa tarayıcı normal indirir).
 - Gezdiğiniz sayfalardaki şifresiz .m3u8 / .mpd / .mp4 / .mp3 akışlarını
   yakalayıp simgede sayısını gösterir; tek tıkla indirebilirsiniz.
-- Herhangi bir linke sağ tıklayıp "Studio IDM ile İndir" diyebilirsiniz.
+- Herhangi bir linke sağ tıklayıp "Site Sniffer ile İndir" diyebilirsiniz.
 
 
 4. HIZLI KULLANIM İPUÇLARI
@@ -49,7 +49,7 @@ Eklenti ne yapar?
 - Sayfada herhangi bir yerde Ctrl+V yaparak YouTube, X, Instagram,
   TikTok, Twitch, .m3u8/.mpd veya direkt dosya (.zip, .iso, .exe, .pdf)
   bağlantısını anında analiz edebilirsiniz.
-- Dosyalar varsayılan olarak "İndirilenler\StudioIDM" klasörüne
+- Dosyalar varsayılan olarak "İndirilenler\SiteSniffer" klasörüne
   kategorilere (Videolar, Muzik, Sikistirilmis, Programlar, Belgeler)
   ayrılarak kaydedilir. Klasörü ve hız/parça ayarlarını sağ üstteki
   "Ayarlar" düğmesinden değiştirebilirsiniz.
@@ -61,9 +61,9 @@ Eklenti ne yapar?
 5. SORUN GİDERME
 --------------------------------------------------------------------
 - "Node.js bulunamadı": https://nodejs.org adresinden Node.js LTS
-  kurun, kurulum sonrası Start-Studio-IDM.bat'ı tekrar açın.
+  kurun, kurulum sonrası Start-Site-Sniffer.bat'ı tekrar açın.
 - YouTube analiz/indirme hatası: Sağ üst "Ayarlar" -> "yt-dlp Güncelle"
   düğmesine tıklayın.
-- Eklenti "Sunucu Kapalı" gösteriyor: Önce Start-Studio-IDM.bat'ı açın.
+- Eklenti "Sunucu Kapalı" gösteriyor: Önce Start-Site-Sniffer.bat'ı açın.
 - Tüm işlem %100 yerel bilgisayarınızda çalışır; dış sunucuya veri
   gönderilmez.

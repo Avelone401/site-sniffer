@@ -406,6 +406,6 @@ if (
   const host = process.env.HOST || '127.0.0.1';
   const app = createApp();
   app.listen(port, host, () => {
-    console.log(`Studio IDM listening at http://${host}:${port}`);
+    console.log(`Site Sniffer listening at http://${host}:${port}`);
   });
 }

@@ -8,11 +8,13 @@ import {
 import type { CookiesBrowser, HealthResponse, ServerSettings, UserPreferences } from '../types';
 import { announcePolite, wireDialogDismiss } from '../validation-a11y';
 
-const PREFS_KEY = 'studio-idm-prefs-v2';
+const PREFS_KEY = 'site-sniffer-prefs-v2';
 
 function loadPreferences(): UserPreferences {
   try {
-    const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    const parsed = JSON.parse(
+      localStorage.getItem(PREFS_KEY) || localStorage.getItem('studio-idm-prefs-v2') || '{}'
+    );
     return {
       cookiesFromBrowser: parsed.cookiesFromBrowser || 'none',
       autoSaveToBrowser: Boolean(parsed.autoSaveToBrowser),

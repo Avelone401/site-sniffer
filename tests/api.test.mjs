@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { ROOT_DIR } from '../server/binaries.mjs';
 import { createApp } from '../server/index.mjs';
 
-describe('Express Studio IDM API & Extension artifacts', () => {
+describe('Express Site Sniffer API & Extension artifacts', () => {
   let server;
   let baseUrl;
 
@@ -35,11 +35,11 @@ describe('Express Studio IDM API & Extension artifacts', () => {
     assert.equal(data.node.ok, true);
   });
 
-  it('serves built Studio IDM frontend at GET /', async () => {
+  it('serves built Site Sniffer frontend at GET /', async () => {
     const res = await fetch(`${baseUrl}/`);
     assert.equal(res.status, 200);
     const html = await res.text();
-    assert.ok(html.includes('Studio IDM'));
+    assert.ok(html.includes('Site Sniffer'));
   });
 
   it('blocks SSRF / private IP URLs on analyze, downloads, and thumbnail', async () => {

@@ -146,8 +146,8 @@ async function openInStudio(url, { title = '', referer = '', forceEngine = 'auto
   const cfg = await getConfig();
   const alive = await isServerAlive(cfg.serverUrl);
   if (!alive) {
-    await notifyUser('Studio IDM Kapalı', 'Lütfen önce yerel Studio IDM sunucusunu (npm start) başlatın.');
-    return { ok: false, error: 'Studio IDM sunucusu çalışmıyor.' };
+    await notifyUser('Site Sniffer Kapalı', 'Lütfen önce yerel Site Sniffer sunucusunu (npm start) başlatın.');
+    return { ok: false, error: 'Site Sniffer sunucusu çalışmıyor.' };
   }
 
   const headers = await collectHeadersForUrl(url, referer);
@@ -170,7 +170,7 @@ async function sendDirectDownload(url, { filename = '', referer = '', engine = '
   const cfg = await getConfig();
   const alive = await isServerAlive(cfg.serverUrl);
   if (!alive) {
-    await notifyUser('Studio IDM Kapalı', 'Yerel Studio IDM sunucusuna bağlanılamadı.');
+    await notifyUser('Site Sniffer Kapalı', 'Yerel Site Sniffer sunucusuna bağlanılamadı.');
     return { ok: false, error: 'Sunucuya bağlanılamadı.' };
   }
 
@@ -204,7 +204,7 @@ async function sendDirectDownload(url, { filename = '', referer = '', engine = '
     return { ok: false, error: data.error };
   }
 
-  await notifyUser('Studio IDM İndiriyor', data.job?.filename || data.job?.title || 'İndirme kuyruğa eklendi.');
+  await notifyUser('Site Sniffer İndiriyor', data.job?.filename || data.job?.title || 'İndirme kuyruğa eklendi.');
   return { ok: true, job: data.job };
 }
 
@@ -212,13 +212,13 @@ async function sendDirectDownload(url, { filename = '', referer = '', engine = '
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({
-    id: 'studio-idm-download-link',
-    title: 'Studio IDM ile İndir (Çok Parçalı / Medya)',
+    id: 'site-sniffer-download-link',
+    title: 'Site Sniffer ile İndir (Çok Parçalı / Medya)',
     contexts: ['link', 'video', 'audio'],
   });
   chrome.contextMenus.create({
-    id: 'studio-idm-inspect-page',
-    title: 'Bu Sayfayı Studio IDM Stüdyosunda Aç',
+    id: 'site-sniffer-inspect-page',
+    title: 'Bu Sayfayı Site Sniffer Stüdyosunda Aç',
     contexts: ['page', 'link', 'video', 'audio'],
   });
 });
@@ -231,7 +231,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 
   const referer = tab?.url || info.pageUrl || '';
-  if (info.menuItemId === 'studio-idm-inspect-page') {
+  if (info.menuItemId === 'site-sniffer-inspect-page') {
     await openInStudio(targetUrl, { title: tab?.title || '', referer });
     return;
   }

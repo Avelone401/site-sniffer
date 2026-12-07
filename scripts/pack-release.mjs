@@ -19,7 +19,7 @@ const INCLUDE_FILES = [
   '.gitignore',
   'LICENSE',
   'README.md',
-  'Start-Studio-IDM.bat',
+  'Start-Site-Sniffer.bat',
   'start.sh',
 ];
 
@@ -63,10 +63,10 @@ function zipDirectory(sourceDir, outZipPath) {
   }
 }
 
-const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-idm-pack-'));
+const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-sniffer-pack-'));
 try {
   // 1. Full shareable app bundle
-  const appStage = path.join(stageRoot, 'Studio-IDM');
+  const appStage = path.join(stageRoot, 'Site-Sniffer');
   fs.mkdirSync(appStage, { recursive: true });
 
   for (const rel of INCLUDE_FILES) {
@@ -82,7 +82,7 @@ try {
     }
   }
 
-  const appZip = path.join(releaseDir, `Studio-IDM-v${version}.zip`);
+  const appZip = path.join(releaseDir, `Site-Sniffer-v${version}.zip`);
   zipDirectory(stageRoot, appZip);
 
   // 2. Standalone Brave / Chromium Extension ZIP
@@ -91,18 +91,18 @@ try {
   fs.writeFileSync(
     path.join(extStage, 'KURULUM.txt'),
     [
-      'Studio IDM Brave / Chrome / Edge Eklentisi Kurulumu',
+      'Site Sniffer Brave / Chrome / Edge Eklentisi Kurulumu',
       '===================================================',
       '1) Bu ZIP dosyasini bir klasore cikarin.',
       '2) Tarayici adres cubuguna brave://extensions (veya chrome://extensions) yazin.',
       '3) Sag ustten "Gelistirici modu" (Developer mode) anahtarini acin.',
       '4) "Paketsiz oge yukle" (Load unpacked) dugmesine tiklayip cikardiginiz bu klasoru secin.',
-      '5) Studio IDM sunucusunu (Start-Studio-IDM.bat) baslattiginizda eklenti otomatik baglanir.',
+      '5) Site Sniffer sunucusunu (Start-Site-Sniffer.bat) baslattiginizda eklenti otomatik baglanir.',
       '',
     ].join('\r\n'),
     'utf8'
   );
-  const extZip = path.join(releaseDir, `Studio-IDM-Brave-Extension-v${version}.zip`);
+  const extZip = path.join(releaseDir, `Site-Sniffer-Brave-Extension-v${version}.zip`);
   zipDirectory(extStage, extZip);
 
   const appKb = (fs.statSync(appZip).size / 1024).toFixed(1);

@@ -1,4 +1,4 @@
-# Studio IDM
+# Site Sniffer
 
 Yerel, açık kaynaklı, **Ave** monokrom tasarımlı evrensel indirme yöneticisi ve medya stüdyosu + **Brave / Chrome / Edge (Manifest V3)** tarayıcı eklentisi.
 
@@ -18,7 +18,7 @@ Yerel, açık kaynaklı, **Ave** monokrom tasarımlı evrensel indirme yönetici
 
 ### Windows
 1. ZIP dosyasını bir klasöre çıkarın (veya repoyu klonlayın).
-2. **`Start-Studio-IDM.bat`** dosyasına çift tıklayın.
+2. **`Start-Site-Sniffer.bat`** dosyasına çift tıklayın.
    - İlk çalıştırmada bağımlılıkları, `yt-dlp`, `FFmpeg` ve `FFprobe` araçlarını otomatik indirir ve tarayıcıda **`http://127.0.0.1:3456`** adresini açar.
 
 ### macOS / Linux
