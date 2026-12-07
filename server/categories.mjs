@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 
-export const CATEGORIES = [
+const CATEGORIES = [
   { id: 'video', label: 'Videolar', folder: 'Videolar' },
   { id: 'audio', label: 'Müzik', folder: 'Muzik' },
   { id: 'compressed', label: 'Sıkıştırılmış', folder: 'Sikistirilmis' },
@@ -136,6 +136,15 @@ export function resolveUniqueFilePath(dir, filename) {
     counter++;
   }
   return candidate;
+}
+
+export function moveFileSafe(src, dest) {
+  try {
+    fs.renameSync(src, dest);
+  } catch {
+    fs.copyFileSync(src, dest);
+    fs.unlinkSync(src);
+  }
 }
 
 export function revealInFileManager(filePath) {

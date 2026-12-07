@@ -217,33 +217,21 @@ export function createApp() {
     res.json({ jobs: jobs.listJobs(), stats: jobs.getGlobalStats() });
   });
 
-  // Start media or HTTP download job
-  app.post('/api/downloads', (req, res) => {
-    const body = { ...(req.body || {}) };
+  const createDownloadHandler = (forceHttp) => (req, res) => {
+    const body = forceHttp ? { ...(req.body || {}), engine: 'http' } : { ...(req.body || {}) };
     if (body.handoffToken && handoffStore.has(body.handoffToken)) {
       body.headers = handoffStore.get(body.handoffToken).headers;
     }
-    const validated = validateDownloadConfig(body, loadServerSettings());
-    if (!validated.valid) {
-      return res.status(400).json({ error: validated.error });
-    }
-    const job = jobs.createAndStartJob(validated.config);
-    res.status(201).json({ job });
-  });
+    const validated = forceHttp
+      ? validateHttpDownloadConfig(body, loadServerSettings())
+      : validateDownloadConfig(body, loadServerSettings());
+    if (!validated.valid) return res.status(400).json({ error: validated.error });
+    res.status(201).json({ job: jobs.createAndStartJob(validated.config) });
+  };
 
-  // Direct HTTP multi-segment download (also used by Brave extension auto-intercept)
-  app.post('/api/downloads/http', (req, res) => {
-    const body = { ...(req.body || {}), engine: 'http' };
-    if (body.handoffToken && handoffStore.has(body.handoffToken)) {
-      body.headers = handoffStore.get(body.handoffToken).headers;
-    }
-    const validated = validateHttpDownloadConfig(body, loadServerSettings());
-    if (!validated.valid) {
-      return res.status(400).json({ error: validated.error });
-    }
-    const job = jobs.createAndStartJob(validated.config);
-    res.status(201).json({ job });
-  });
+  // Start media or HTTP download job
+  app.post('/api/downloads', createDownloadHandler(false));
+  app.post('/api/downloads/http', createDownloadHandler(true));
 
   // Batch URL import
   app.post('/api/downloads/batch', (req, res) => {
@@ -303,42 +291,6 @@ export function createApp() {
     res.json({ resumed: jobs.resumeAll() });
   });
 
-  // Per-job SSE (kept for backward compatibility)
-  app.get('/api/downloads/:id/events', (req, res) => {
-    const job = jobs.getJob(req.params.id);
-    if (!job) return res.status(404).json({ error: 'İndirme görevi bulunamadı.' });
-
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    res.flushHeaders?.();
-
-    const send = (payload) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
-    send(jobs.serializeJob(job));
-
-    if (['completed', 'failed', 'cancelled'].includes(job.status)) {
-      res.end();
-      return;
-    }
-
-    const emitter = jobs.getEmitter(job.id);
-    const onUpdate = (payload) => {
-      send(payload);
-      if (['completed', 'failed', 'cancelled'].includes(payload.status)) {
-        cleanup();
-        res.end();
-      }
-    };
-    const heartbeat = setInterval(() => res.write(': keep-alive\n\n'), 15_000);
-    const cleanup = () => {
-      clearInterval(heartbeat);
-      emitter.off('update', onUpdate);
-    };
-
-    emitter.on('update', onUpdate);
-    req.on('close', cleanup);
-  });
-
   // Job lifecycle actions
   app.post('/api/downloads/:id/pause', (req, res) => {
     try {
@@ -351,12 +303,6 @@ export function createApp() {
   });
 
   app.post('/api/downloads/:id/resume', (req, res) => {
-    const updated = jobs.resumeJob(req.params.id);
-    if (!updated) return res.status(404).json({ error: 'Görev bulunamadı.' });
-    res.json({ job: updated });
-  });
-
-  app.post('/api/downloads/:id/retry', (req, res) => {
     const updated = jobs.resumeJob(req.params.id);
     if (!updated) return res.status(404).json({ error: 'Görev bulunamadı.' });
     res.json({ job: updated });

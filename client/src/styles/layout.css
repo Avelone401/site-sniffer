@@ -279,7 +279,7 @@
     padding: var(--space-3);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    background-color: var(--bg-inset);
+    background-color: var(--bg-elevated);
   }
 
   .playlist-item-top {

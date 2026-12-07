@@ -19,6 +19,16 @@ export function announceAssertive(message: string): void {
   }, 50);
 }
 
+export function wireDialogDismiss(...dialogs: HTMLDialogElement[]): void {
+  for (const dlg of dialogs) {
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg || (e.target as HTMLElement).closest('[data-close-dialog]')) {
+        dlg.close();
+      }
+    });
+  }
+}
+
 export function initAccessibleValidation(): void {
   const flagged = new WeakSet<Element>();
   const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports('selector(:user-invalid)');

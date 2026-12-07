@@ -6,7 +6,6 @@ import type {
   DownloadConfigState,
   DownloadMode,
   FpsPref,
-  SubtitleFormat,
   SubtitleMode,
   VideoAnalysis,
   VideoCodecPref,
@@ -312,116 +311,56 @@ export function mountConfigPanel(
       });
     });
 
+    const STRING_FIELDS = new Set([
+      'container', 'fps', 'videoCodec', 'audioFormat', 'audioBitrate',
+      'audioTrackId', 'subtitleFormat', 'rawVideoFormatId', 'rawAudioFormatId',
+    ]);
+    const BOOL_FIELDS = new Set([
+      'forceKeyframes', 'includeAutoSubs', 'embedThumbnail',
+      'embedMetadata', 'embedChapters', 'useRawFormats',
+    ]);
+
     form.addEventListener('change', (e) => {
       const target = e.target as HTMLInputElement | HTMLSelectElement | null;
       if (!target || !target.name) return;
 
       activePresetId = null;
-      let shouldRerender = false;
+      const name = target.name;
+      let shouldRerender = true;
 
-      switch (target.name) {
-        case 'mode':
-          cfg.mode = target.value as DownloadMode;
-          if (cfg.mode === 'audio' && cfg.subtitleMode === 'embed') cfg.subtitleMode = 'separate';
-          shouldRerender = true;
-          break;
-        case 'resolution':
-          cfg.resolution = target.value;
-          {
-            const res = getSelectedResObj();
-            if (cfg.videoCodec !== 'auto' && res && !res.codecs.includes(cfg.videoCodec)) {
-              cfg.videoCodec = 'auto';
-            }
-            if (cfg.fps === '60' && res && !res.has60fps) {
-              cfg.fps = 'auto';
-            }
+      if (name === 'mode') {
+        cfg.mode = target.value as DownloadMode;
+        if (cfg.mode === 'audio' && cfg.subtitleMode === 'embed') cfg.subtitleMode = 'separate';
+      } else if (name === 'resolution') {
+        cfg.resolution = target.value;
+        const res = getSelectedResObj();
+        if (cfg.videoCodec !== 'auto' && res && !res.codecs.includes(cfg.videoCodec)) cfg.videoCodec = 'auto';
+        if (cfg.fps === '60' && res && !res.has60fps) cfg.fps = 'auto';
+      } else if (name === 'subtitleMode') {
+        cfg.subtitleMode = target.value as SubtitleMode;
+        if (cfg.subtitleMode !== 'none' && cfg.subtitleLangs.length === 0 && video.subtitles.length > 0) {
+          const preferred = video.subtitles.find((s) => s.code.startsWith('tr') || s.code.startsWith('en')) || video.subtitles[0];
+          if (preferred) {
+            cfg.subtitleLangs = [preferred.code];
+            if (preferred.isAuto) cfg.includeAutoSubs = true;
           }
-          shouldRerender = true;
-          break;
-        case 'container':
-          cfg.container = target.value as ContainerFormat;
-          shouldRerender = true;
-          break;
-        case 'fps':
-          cfg.fps = target.value as FpsPref;
-          shouldRerender = true;
-          break;
-        case 'videoCodec':
-          cfg.videoCodec = target.value as VideoCodecPref;
-          shouldRerender = true;
-          break;
-        case 'audioFormat':
-          cfg.audioFormat = target.value as AudioFormat;
-          shouldRerender = true;
-          break;
-        case 'audioBitrate':
-          cfg.audioBitrate = target.value as AudioBitrate;
-          shouldRerender = true;
-          break;
-        case 'audioTrackId':
-          cfg.audioTrackId = target.value;
-          break;
-        case 'forceKeyframes':
-          cfg.forceKeyframes = (target as HTMLInputElement).checked;
-          break;
-        case 'subtitleMode':
-          cfg.subtitleMode = target.value as SubtitleMode;
-          if (cfg.subtitleMode !== 'none' && cfg.subtitleLangs.length === 0 && video.subtitles.length > 0) {
-            const preferred = video.subtitles.find((s) => s.code.startsWith('tr') || s.code.startsWith('en')) || video.subtitles[0];
-            if (preferred) {
-              cfg.subtitleLangs = [preferred.code];
-              if (preferred.isAuto) cfg.includeAutoSubs = true;
-            }
-          }
-          shouldRerender = true;
-          break;
-        case 'subtitleFormat':
-          cfg.subtitleFormat = target.value as SubtitleFormat;
-          shouldRerender = true;
-          break;
-        case 'includeAutoSubs':
-          cfg.includeAutoSubs = (target as HTMLInputElement).checked;
-          shouldRerender = true;
-          break;
-        case 'subtitleLang': {
-          const checked = [...form.querySelectorAll<HTMLInputElement>('input[name="subtitleLang"]:checked')].map(
-            (i) => i.value
-          );
-          cfg.subtitleLangs = checked.slice(0, 5);
-          shouldRerender = true;
-          break;
         }
-        case 'embedThumbnail':
-          cfg.embedThumbnail = (target as HTMLInputElement).checked;
-          shouldRerender = true;
-          break;
-        case 'embedMetadata':
-          cfg.embedMetadata = (target as HTMLInputElement).checked;
-          shouldRerender = true;
-          break;
-        case 'embedChapters':
-          cfg.embedChapters = (target as HTMLInputElement).checked;
-          shouldRerender = true;
-          break;
-        case 'sponsorBlock': {
-          cfg.sponsorBlockRemove = [
-            ...form.querySelectorAll<HTMLInputElement>('input[name="sponsorBlock"]:checked'),
-          ].map((i) => i.value);
-          shouldRerender = true;
-          break;
-        }
-        case 'useRawFormats':
-          cfg.useRawFormats = (target as HTMLInputElement).checked;
-          shouldRerender = true;
-          break;
-        case 'rawVideoFormatId':
-          cfg.rawVideoFormatId = target.value;
-          shouldRerender = true;
-          break;
-        case 'rawAudioFormatId':
-          cfg.rawAudioFormatId = target.value;
-          shouldRerender = true;
-          break;
+      } else if (name === 'subtitleLang') {
+        cfg.subtitleLangs = [...form.querySelectorAll<HTMLInputElement>('input[name="subtitleLang"]:checked')]
+          .map((i) => i.value)
+          .slice(0, 5);
+      } else if (name === 'sponsorBlock') {
+        cfg.sponsorBlockRemove = [...form.querySelectorAll<HTMLInputElement>('input[name="sponsorBlock"]:checked')].map(
+          (i) => i.value
+        );
+      } else if (STRING_FIELDS.has(name)) {
+        (cfg as unknown as Record<string, string>)[name] = target.value;
+        shouldRerender = name !== 'audioTrackId';
+      } else if (BOOL_FIELDS.has(name)) {
+        (cfg as unknown as Record<string, boolean>)[name] = (target as HTMLInputElement).checked;
+        shouldRerender = name !== 'forceKeyframes';
+      } else {
+        return;
       }
 
       notify(shouldRerender);

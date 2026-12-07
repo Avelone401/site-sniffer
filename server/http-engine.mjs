@@ -4,15 +4,16 @@ import path from 'node:path';
 import {
   detectCategory,
   extensionFromMime,
+  moveFileSafe,
   parseContentDispositionFilename,
   resolveUniqueFilePath,
 } from './categories.mjs';
-import { sanitizeFilename } from './validation.mjs';
+import { formatTimecode, sanitizeFilename } from './validation.mjs';
 
 const MIN_MULTI_SEGMENT_BYTES = 512 * 1024; // 512 KB
 const MAX_SEGMENT_RETRIES = 4;
 
-export function humanizeNetworkError(err) {
+function humanizeNetworkError(err) {
   const code = err?.cause?.code || err?.code || '';
   const name = err?.name || '';
   if (
@@ -39,7 +40,7 @@ export function humanizeNetworkError(err) {
   return err?.message || 'Bağlantı incelenirken beklenmeyen bir ağ hatası oluştu.';
 }
 
-export function buildRequestHeaders(forwarded = {}, extra = {}) {
+function buildRequestHeaders(forwarded = {}, extra = {}) {
   const headers = {
     'User-Agent':
       forwarded.userAgent ||
@@ -169,7 +170,7 @@ export async function probeHttpUrl(url, forwardedHeaders = {}) {
   }
 }
 
-export function createSegments(totalBytes, connections) {
+function createSegments(totalBytes, connections) {
   if (!totalBytes || totalBytes < MIN_MULTI_SEGMENT_BYTES || connections <= 1) {
     return [
       {
@@ -238,16 +239,6 @@ function formatSpeedBps(bps) {
   if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(2)} MB/s`;
   if (bps >= 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
   return `${Math.round(bps)} B/s`;
-}
-
-function formatEtaSec(sec) {
-  if (!Number.isFinite(sec) || sec < 0 || sec > 86400 * 7) return null;
-  const total = Math.ceil(sec);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 export class MultiSegmentDownloadTask {
@@ -375,7 +366,7 @@ export class MultiSegmentDownloadTask {
         percent,
         speedBps: Math.round(smoothedBps),
         speed: formatSpeedBps(smoothedBps),
-        eta: formatEtaSec(remaining),
+        eta: remaining !== null && remaining <= 86400 * 7 ? formatTimecode(Math.ceil(remaining)) : null,
         segments: this.state.segments.map((s) => {
           const segTotal = s.end >= 0 ? s.end - s.start + 1 : total || 0;
           const pct = segTotal > 0 ? Math.min(100, Math.round((s.downloaded / segTotal) * 100)) : 0;
@@ -404,13 +395,7 @@ export class MultiSegmentDownloadTask {
 
     // Finalize atomically into target folder
     const finalPath = resolveUniqueFilePath(this.targetDir, this.state.filename);
-    try {
-      fs.renameSync(this.partFile, finalPath);
-    } catch {
-      // Cross-device move fallback (e.g. different Windows drive)
-      fs.copyFileSync(this.partFile, finalPath);
-      fs.unlinkSync(this.partFile);
-    }
+    moveFileSafe(this.partFile, finalPath);
     try {
       if (fs.existsSync(this.stateFile)) fs.unlinkSync(this.stateFile);
     } catch {

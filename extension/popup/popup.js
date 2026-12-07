@@ -171,7 +171,7 @@ async function initPopup() {
         (j) => `
       <li class="stream-item">
         <div class="stream-top">
-          <span class="page-name" style="flex:1">${escapeHtml(j.filename || j.title)}</span>
+          <span class="page-name">${escapeHtml(j.filename || j.title)}</span>
           <span class="badge">${Math.round(j.percent || 0)}%</span>
         </div>
         <div class="stream-url">${escapeHtml(j.phase)}${j.speed ? ` · ${escapeHtml(j.speed)}` : ''}</div>

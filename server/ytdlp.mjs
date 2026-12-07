@@ -36,7 +36,7 @@ export function safeUnlink(filePath) {
   }
 }
 
-export function normalizeVideoCodec(vcodec) {
+function normalizeVideoCodec(vcodec) {
   if (!vcodec || vcodec === 'none') return 'none';
   const lower = vcodec.toLowerCase();
   if (lower.startsWith('av01')) return 'av1';
@@ -46,7 +46,7 @@ export function normalizeVideoCodec(vcodec) {
   return lower.split('.')[0];
 }
 
-export function normalizeAudioCodec(acodec) {
+function normalizeAudioCodec(acodec) {
   if (!acodec || acodec === 'none') return 'none';
   const lower = acodec.toLowerCase();
   if (lower.startsWith('opus')) return 'opus';

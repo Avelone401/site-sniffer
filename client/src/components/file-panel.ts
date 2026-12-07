@@ -32,7 +32,7 @@ export function renderFilePanel(
   const effectiveConns = file.supportsRanges ? defaultConnections : 1;
 
   container.innerHTML = `
-    <form id="http-file-form" class="config-form" style="border:0;padding:0;background:transparent">
+    <form id="http-file-form" class="config-form config-form-plain">
       <div class="file-header">
         <div class="file-title-wrap">
           <span class="empty-kicker">Direkt Dosya · Çok Parçalı HTTP Motoru</span>

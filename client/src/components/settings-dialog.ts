@@ -6,11 +6,11 @@ import {
   triggerYtDlpUpdate,
 } from '../api';
 import type { CookiesBrowser, HealthResponse, ServerSettings, UserPreferences } from '../types';
-import { announcePolite } from '../validation-a11y';
+import { announcePolite, wireDialogDismiss } from '../validation-a11y';
 
 const PREFS_KEY = 'studio-idm-prefs-v2';
 
-export function loadPreferences(): UserPreferences {
+function loadPreferences(): UserPreferences {
   try {
     const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return {
@@ -166,13 +166,7 @@ export function initSettingsDialog(): SettingsController {
     void loadServerConfig();
   });
 
-  for (const dlg of [dialog, extDialog]) {
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg || (e.target as HTMLElement).closest('[data-close-dialog]')) {
-        dlg.close();
-      }
-    });
-  }
+  wireDialogDismiss(dialog, extDialog);
 
   copyExtPathBtn.addEventListener('click', async () => {
     try {

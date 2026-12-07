@@ -7,6 +7,7 @@ import { buildChildEnv, DOWNLOADS_DIR, resolveBinaries } from './binaries.mjs';
 import {
   detectCategory,
   getCategoryMeta,
+  moveFileSafe,
   resolveUniqueFilePath,
   revealInFileManager,
 } from './categories.mjs';
@@ -100,12 +101,27 @@ function stripSecretsFromConfig(config) {
   return copy;
 }
 
+const YTDLP_PHASE_RULES = [
+  { match: ['[Merger]', 'Merging formats'], status: 'processing', phase: 'FFmpeg ile video ve ses birleştiriliyor...', percent: 99 },
+  { match: ['[ExtractAudio]'], status: 'processing', phase: 'Ses dönüştürülüyor...', percent: 99 },
+  { match: ['[EmbedThumbnail]', '[ThumbnailsConvertor]'], status: 'processing', phase: 'Kapak görseli gömülüyor...', percent: null },
+  { match: ['[EmbedSubtitle]'], status: 'processing', phase: 'Altyazılar gömülüyor...', percent: null },
+  { match: ['[ModifyChapters]', '[SponsorBlock]'], status: 'processing', phase: 'SponsorBlock & bölümler işleniyor...', percent: null },
+  { match: ['[VideoRemuxer]', '[VideoConvertor]'], status: 'processing', phase: 'Video kapsayıcısı dönüştürülüyor...', percent: null },
+  { match: ['[download] Destination:'], status: 'downloading', phase: 'Akış indiriliyor...', percent: null },
+];
+
+function clearTransferStats(job) {
+  job.speed = null;
+  job.speedBps = 0;
+  job.eta = null;
+}
+
 export class JobManager {
   constructor() {
     this.jobs = new Map();
     this.activeRunners = new Map(); // id -> { kind: 'ytdlp'|'http', child?, task?, cookieFile? }
     this.runtimeHeaders = new Map(); // id -> ephemeral headers/cookies (never written to disk!)
-    this.emitters = new Map();
     this.globalEmitter = new EventEmitter();
     this.loadHistory();
   }
@@ -118,7 +134,7 @@ export class JobManager {
       for (const item of raw) {
         if (!item?.id) continue;
         if (item.status === 'queued' || item.status === 'downloading' || item.status === 'processing') {
-          if (item.engine === 'http' && item.httpState && fs.existsSync(path.join(item.workDir || item.outputDir, 'download.part'))) {
+          if (item.engine === 'http' && item.httpState && fs.existsSync(path.join(item.workDir, 'download.part'))) {
             item.status = 'paused';
             item.phase = 'Duraklatıldı (sunucu yeniden başlatıldı)';
           } else {
@@ -216,19 +232,10 @@ export class JobManager {
     return this.jobs.get(id) || null;
   }
 
-  getEmitter(id) {
-    if (!this.emitters.has(id)) {
-      this.emitters.set(id, new EventEmitter());
-    }
-    return this.emitters.get(id);
-  }
-
   emitUpdate(job) {
-    const serialized = this.serializeJob(job);
-    this.emitters.get(job.id)?.emit('update', serialized);
     this.globalEmitter.emit('update', {
       type: 'job',
-      job: serialized,
+      job: this.serializeJob(job),
       stats: this.getGlobalStats(),
     });
   }
@@ -280,7 +287,6 @@ export class JobManager {
       config: stripSecretsFromConfig(config),
       configSummary: summarizeConfig(config),
       workDir,
-      outputDir: workDir,
       status: 'queued',
       phase: 'Sırada bekliyor...',
       percent: 0,
@@ -390,22 +396,16 @@ export class JobManager {
       .run()
       .then((result) => {
         this.activeRunners.delete(job.id);
+        clearTransferStats(job);
         if (result.status === 'paused') {
           job.status = 'paused';
           job.phase = 'Duraklatıldı';
-          job.speed = null;
-          job.speedBps = 0;
-          job.eta = null;
           job.httpState = result.state;
         } else if (result.status === 'cancelled') {
           job.status = 'cancelled';
           job.phase = 'İptal edildi';
-          job.speed = null;
-          job.speedBps = 0;
-          job.eta = null;
           this.cleanupDir(job.workDir);
         } else if (result.status === 'completed') {
-          // Move into final category directory if category updated after probe
           const desiredDir = this.resolveTargetDir(
             job.config?.category && job.config.category !== 'auto' ? job.config.category : result.category
           );
@@ -413,18 +413,15 @@ export class JobManager {
           if (path.dirname(finalPath) !== desiredDir) {
             const moved = resolveUniqueFilePath(desiredDir, path.basename(finalPath));
             try {
-              fs.renameSync(finalPath, moved);
+              moveFileSafe(finalPath, moved);
               finalPath = moved;
             } catch {
-              // keep original location if rename across devices fails
+              // keep original location if move fails
             }
           }
           job.status = 'completed';
           job.phase = 'Tamamlandı';
           job.percent = 100;
-          job.speed = null;
-          job.speedBps = 0;
-          job.eta = null;
           job.finalFilePath = finalPath;
           job.filename = path.basename(finalPath);
           job.fileSizeBytes = result.fileSizeBytes;
@@ -439,6 +436,7 @@ export class JobManager {
       })
       .catch((err) => {
         this.activeRunners.delete(job.id);
+        clearTransferStats(job);
         if (job.status === 'cancelled' || job.status === 'paused') {
           this.saveHistory();
           this.emitUpdate(job);
@@ -447,9 +445,6 @@ export class JobManager {
         }
         job.status = 'failed';
         job.phase = 'Hata oluştu';
-        job.speed = null;
-        job.speedBps = 0;
-        job.eta = null;
         job.error = err.message || 'HTTP indirme hatası.';
         if (task.state) job.httpState = task.state;
         this.saveHistory();
@@ -530,35 +525,11 @@ export class JobManager {
       this.appendLog(job, trimmed);
       if (isStderr) allStderr += `${trimmed}\n`;
 
-      if (trimmed.includes('[Merger]') || trimmed.includes('Merging formats')) {
-        job.status = 'processing';
-        job.phase = 'FFmpeg ile video ve ses birleştiriliyor...';
-        job.percent = 99;
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[ExtractAudio]')) {
-        job.status = 'processing';
-        job.phase = 'Ses dönüştürülüyor...';
-        job.percent = 99;
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[EmbedThumbnail]') || trimmed.includes('[ThumbnailsConvertor]')) {
-        job.status = 'processing';
-        job.phase = 'Kapak görseli gömülüyor...';
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[EmbedSubtitle]')) {
-        job.status = 'processing';
-        job.phase = 'Altyazılar gömülüyor...';
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[ModifyChapters]') || trimmed.includes('[SponsorBlock]')) {
-        job.status = 'processing';
-        job.phase = 'SponsorBlock & bölümler işleniyor...';
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[VideoRemuxer]') || trimmed.includes('[VideoConvertor]')) {
-        job.status = 'processing';
-        job.phase = 'Video kapsayıcısı dönüştürülüyor...';
-        this.emitUpdate(job);
-      } else if (trimmed.includes('[download] Destination:')) {
-        job.status = 'downloading';
-        job.phase = 'Akış indiriliyor...';
+      const phaseRule = YTDLP_PHASE_RULES.find((r) => r.match.some((tok) => trimmed.includes(tok)));
+      if (phaseRule) {
+        job.status = phaseRule.status;
+        job.phase = phaseRule.phase;
+        if (phaseRule.percent !== null) job.percent = phaseRule.percent;
         this.emitUpdate(job);
       }
     };
@@ -581,10 +552,9 @@ export class JobManager {
       safeUnlink(cookieFile);
       this.activeRunners.delete(job.id);
       if (job.status === 'cancelled') return;
+      clearTransferStats(job);
       job.status = 'failed';
       job.phase = 'Başlatılamadı';
-      job.speed = null;
-      job.speedBps = 0;
       job.error = `yt-dlp çalıştırılamadı: ${err.message}`;
       this.saveHistory();
       this.emitUpdate(job);
@@ -596,6 +566,7 @@ export class JobManager {
       if (stderrBuf.trim()) handleLine(stderrBuf, true);
       safeUnlink(cookieFile);
       this.activeRunners.delete(job.id);
+      clearTransferStats(job);
 
       if (job.status === 'cancelled') {
         this.cleanupDir(job.workDir);
@@ -611,9 +582,6 @@ export class JobManager {
           job.status = 'completed';
           job.phase = 'Tamamlandı';
           job.percent = 100;
-          job.speed = null;
-          job.speedBps = 0;
-          job.eta = null;
           job.fileSizeBytes = fs.statSync(job.finalFilePath).size;
           job.completedAt = new Date().toISOString();
           this.runtimeHeaders.delete(job.id);
@@ -625,8 +593,6 @@ export class JobManager {
       } else {
         job.status = 'failed';
         job.phase = 'Hata oluştu';
-        job.speed = null;
-        job.speedBps = 0;
         job.error = humanizeYtDlpError(allStderr || job.logs.slice(-6).join('\n'));
       }
 
@@ -663,7 +629,7 @@ export class JobManager {
     const targetDir = this.resolveTargetDir(category);
 
     const destMain = resolveUniqueFilePath(targetDir, path.basename(pickedMain));
-    this.moveFileSafe(pickedMain, destMain);
+    moveFileSafe(pickedMain, destMain);
     job.finalFilePath = destMain;
     job.filename = path.basename(destMain);
 
@@ -672,21 +638,12 @@ export class JobManager {
       if (f.full === pickedMain) continue;
       if (subExts.has(path.extname(f.name).toLowerCase()) && fs.existsSync(f.full)) {
         const destSub = resolveUniqueFilePath(targetDir, f.name);
-        this.moveFileSafe(f.full, destSub);
+        moveFileSafe(f.full, destSub);
         extraFiles.push({ name: path.basename(destSub), fullPath: destSub, sizeBytes: f.size });
       }
     }
     job.extraFiles = extraFiles;
     this.cleanupDir(job.workDir);
-  }
-
-  moveFileSafe(src, dest) {
-    try {
-      fs.renameSync(src, dest);
-    } catch {
-      fs.copyFileSync(src, dest);
-      fs.unlinkSync(src);
-    }
   }
 
   pauseJob(id) {
@@ -762,9 +719,7 @@ export class JobManager {
 
     job.status = 'cancelled';
     job.phase = 'İptal edildi';
-    job.speed = null;
-    job.speedBps = 0;
-    job.eta = null;
+    clearTransferStats(job);
 
     const runner = this.activeRunners.get(id);
     if (runner?.task) {
@@ -808,7 +763,6 @@ export class JobManager {
     }
     this.runtimeHeaders.delete(id);
     this.jobs.delete(id);
-    this.emitters.delete(id);
     this.saveHistory();
     this.globalEmitter.emit('update', { type: 'deleted', id, stats: this.getGlobalStats() });
     return true;
@@ -821,7 +775,6 @@ export class JobManager {
         this.cleanupDir(job.workDir);
         this.runtimeHeaders.delete(id);
         this.jobs.delete(id);
-        this.emitters.delete(id);
         removed++;
       }
     }

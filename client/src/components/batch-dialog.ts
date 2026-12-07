@@ -1,6 +1,6 @@
 import { startBatchDownload } from '../api';
 import type { DownloadJob, UserPreferences } from '../types';
-import { announcePolite } from '../validation-a11y';
+import { announcePolite, wireDialogDismiss } from '../validation-a11y';
 
 export function initBatchDialog(
   getPrefs: () => UserPreferences,
@@ -22,11 +22,7 @@ export function initBatchDialog(
     textarea.focus();
   });
 
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || (e.target as HTMLElement).closest('[data-close-dialog]')) {
-      dialog.close();
-    }
-  });
+  wireDialogDismiss(dialog);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

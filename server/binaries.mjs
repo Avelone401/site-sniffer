@@ -123,7 +123,7 @@ export async function getBinaryStatus(forceRefresh = false) {
   return inFlightStatus;
 }
 
-export function invalidateBinaryCache() {
+function invalidateBinaryCache() {
   cachedStatus = null;
   cachedAt = 0;
 }

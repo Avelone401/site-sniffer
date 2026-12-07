@@ -226,6 +226,10 @@ h2 {
   gap: 6px;
 }
 
+.stream-top .page-name {
+  flex: 1;
+}
+
 .stream-url {
   font-family: ui-monospace, monospace;
   font-size: 11px;

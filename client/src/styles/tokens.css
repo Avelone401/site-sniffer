@@ -10,19 +10,12 @@
     --raw-raised-light: #e4e4e4;
     --raw-sunken-light: #c2c2c2;
     --raw-overlay-light: #ebebeb;
-
     --raw-border-light: #a8a8a8;
     --raw-border-strong-light: #8c8c8c;
-    --raw-border-subtle-light: #c9c9c9;
-
     --raw-text-light: #232323;
     --raw-text-secondary-light: #4a4a4a;
     --raw-text-muted-light: #616161;
-    --raw-text-desk-light: #f2f2f2;
-    --raw-text-desk-muted-light: #d6d6d6;
-
     --raw-accent-light: #6e6e6e;
-    --raw-accent-hover-light: #5c5c5c;
     --raw-accent-text-light: #454545;
     --raw-accent-tint-light: #dcdcdc;
 
@@ -32,19 +25,12 @@
     --raw-raised-dark: #343434;
     --raw-sunken-dark: #222222;
     --raw-overlay-dark: #2f2f2f;
-
     --raw-border-dark: #484848;
     --raw-border-strong-dark: #5e5e5e;
-    --raw-border-subtle-dark: #3a3a3a;
-
     --raw-text-dark: #ececec;
     --raw-text-secondary-dark: #c4c4c4;
     --raw-text-muted-dark: #9e9e9e;
-    --raw-text-desk-dark: #ececec;
-    --raw-text-desk-muted-dark: #b0b0b0;
-
     --raw-accent-dark: #6e6e6e;
-    --raw-accent-hover-dark: #808080;
     --raw-accent-text-dark: #d8d8d8;
     --raw-accent-tint-dark: #3d3d3d;
 
@@ -53,12 +39,10 @@
     --raw-success-dark: #63b582;
     --raw-success-tint-light: #dce5df;
     --raw-success-tint-dark: #26352c;
-
     --raw-warning-light: #6b5324;
     --raw-warning-dark: #cbb078;
     --raw-warning-tint-light: #e5dfd2;
     --raw-warning-tint-dark: #363024;
-
     --raw-danger-light: #c42b1c;
     --raw-danger-dark: #df5446;
     --raw-danger-tint-light: #f0dcd9;
@@ -70,17 +54,12 @@
     --bg-chrome: var(--raw-surface-light);
     --bg-elevated: var(--raw-raised-light);
     --bg-sunken: var(--raw-sunken-light);
-    --bg-inset: var(--raw-raised-light);
     --border-subtle: var(--raw-border-light);
-    --border-hairline: var(--raw-border-subtle-light);
     --border-strong: var(--raw-border-strong-light);
     --text-primary: var(--raw-text-light);
     --text-secondary: var(--raw-text-secondary-light);
     --text-muted: var(--raw-text-muted-light);
-    --text-desk: var(--raw-text-desk-light);
-    --text-desk-muted: var(--raw-text-desk-muted-light);
     --accent: var(--raw-accent-light);
-    --accent-hover: var(--raw-accent-hover-light);
     --accent-text: var(--raw-accent-text-light);
     --accent-tint: var(--raw-accent-tint-light);
     --accent-on: #ffffff;
@@ -90,7 +69,6 @@
     --warning-tint: var(--raw-warning-tint-light);
     --danger: var(--raw-danger-light);
     --danger-tint: var(--raw-danger-tint-light);
-
     --scrollbar-track: #c2c2c2;
     --scrollbar-thumb: #6e6e6e;
 
@@ -100,17 +78,12 @@
       --bg-chrome: var(--raw-surface-dark);
       --bg-elevated: var(--raw-raised-dark);
       --bg-sunken: var(--raw-sunken-dark);
-      --bg-inset: var(--raw-raised-dark);
       --border-subtle: var(--raw-border-dark);
-      --border-hairline: var(--raw-border-subtle-dark);
       --border-strong: var(--raw-border-strong-dark);
       --text-primary: var(--raw-text-dark);
       --text-secondary: var(--raw-text-secondary-dark);
       --text-muted: var(--raw-text-muted-dark);
-      --text-desk: var(--raw-text-desk-dark);
-      --text-desk-muted: var(--raw-text-desk-muted-dark);
       --accent: var(--raw-accent-dark);
-      --accent-hover: var(--raw-accent-hover-dark);
       --accent-text: var(--raw-accent-text-dark);
       --accent-tint: var(--raw-accent-tint-dark);
       --success: var(--raw-success-dark);
@@ -129,17 +102,12 @@
       --bg-chrome: light-dark(var(--raw-surface-light), var(--raw-surface-dark));
       --bg-elevated: light-dark(var(--raw-raised-light), var(--raw-raised-dark));
       --bg-sunken: light-dark(var(--raw-sunken-light), var(--raw-sunken-dark));
-      --bg-inset: light-dark(var(--raw-raised-light), var(--raw-raised-dark));
       --border-subtle: light-dark(var(--raw-border-light), var(--raw-border-dark));
-      --border-hairline: light-dark(var(--raw-border-subtle-light), var(--raw-border-subtle-dark));
       --border-strong: light-dark(var(--raw-border-strong-light), var(--raw-border-strong-dark));
       --text-primary: light-dark(var(--raw-text-light), var(--raw-text-dark));
       --text-secondary: light-dark(var(--raw-text-secondary-light), var(--raw-text-secondary-dark));
       --text-muted: light-dark(var(--raw-text-muted-light), var(--raw-text-muted-dark));
-      --text-desk: light-dark(var(--raw-text-desk-light), var(--raw-text-desk-dark));
-      --text-desk-muted: light-dark(var(--raw-text-desk-muted-light), var(--raw-text-desk-muted-dark));
       --accent: light-dark(var(--raw-accent-light), var(--raw-accent-dark));
-      --accent-hover: light-dark(var(--raw-accent-hover-light), var(--raw-accent-hover-dark));
       --accent-text: light-dark(var(--raw-accent-text-light), var(--raw-accent-text-dark));
       --accent-tint: light-dark(var(--raw-accent-tint-light), var(--raw-accent-tint-dark));
       --success: light-dark(var(--raw-success-light), var(--raw-success-dark));
@@ -160,7 +128,7 @@
       color-scheme: light;
     }
 
-    /* Ave Typography & 4px Spacing Scale */
+    /* Ave Typography, 4px Spacing Scale & Panel Shadow */
     --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Cascadia Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
@@ -172,15 +140,11 @@
     --space-6: 24px;
     --space-8: 32px;
 
-    /* Ave Apple-side refinement: crisp small radii + one soft panel shadow */
     --radius-sm: 4px;
     --radius-md: 6px;
     --radius-lg: 10px;
 
-    --shadow-panel:
-      0 2px 10px rgb(0 0 0 / 18%),
-      0 0 0 1px rgb(0 0 0 / 7%);
-
+    --shadow-panel: 0 2px 10px rgb(0 0 0 / 18%), 0 0 0 1px rgb(0 0 0 / 7%);
     --focus-ring: 2px solid var(--accent);
 
     /* Ave Custom Double-Contrast Monochrome Cursors (#ffffff halo + #232323 core) */
@@ -257,6 +221,8 @@
   a,
   select,
   summary,
+  input[type='radio'],
+  input[type='checkbox'],
   label:has(input[type='radio']),
   label:has(input[type='checkbox']) {
     cursor: var(--ave-cursor-pointer);
@@ -325,10 +291,6 @@
 
   .mono {
     font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .tabular {
     font-variant-numeric: tabular-nums;
   }
 }

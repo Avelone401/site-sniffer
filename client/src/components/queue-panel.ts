@@ -16,7 +16,7 @@ import {
   triggerBrowserFileDownload,
 } from '../api';
 import type { DownloadJob, GlobalStats, UserPreferences } from '../types';
-import { announceAssertive, announcePolite } from '../validation-a11y';
+import { announceAssertive, announcePolite, wireDialogDismiss } from '../validation-a11y';
 
 export interface QueueController {
   loadInitial: () => Promise<void>;
@@ -93,13 +93,7 @@ export function initQueuePanel(getPrefs: () => UserPreferences): QueueController
     refreshDialog.showModal();
   };
 
-  for (const dlg of [logDialog, refreshDialog]) {
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg || (e.target as HTMLElement).closest('[data-close-dialog]')) {
-        dlg.close();
-      }
-    });
-  }
+  wireDialogDismiss(logDialog, refreshDialog);
 
   refreshForm.addEventListener('submit', async (e) => {
     e.preventDefault();
